@@ -4,51 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Guías de simuladores Gaumard</title>
-<meta name="theme-color" content="#1f7a5a">
+<meta name="theme-color" content="#0d5c45">
 <link rel="icon" href="hal/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#eef1ee;--panel:#fbfcfb;--ink:#17201b;--muted:#5d6a63;--line:#d6ddd8;--accent:#1f7a5a;--accent-soft:#dcefe6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
-main{max-width:980px;margin:0 auto;padding:48px 20px 40px}
+:root{--bg:#f4f6f5;--panel:#fff;--ink:#0f1a16;--muted:#56635c;--body:#3d4a43;--line:#dde3df;--accent:#0d5c45;--accent-soft:#e3f0ea;--shadow:0 1px 2px rgba(15,26,22,.06),0 10px 30px rgba(15,26,22,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1411;--panel:#141b17;--ink:#e4ece7;--muted:#9aa89f;--body:#c3cec8;--line:#26322c;--accent:#5cc79c;--accent-soft:#183528;--shadow:0 10px 30px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--accent)}
+header{height:64px;display:flex;align-items:center;gap:12px;padding:0 max(24px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+header b{display:block;font-weight:600;font-size:15px;line-height:1.15}header small{display:block;font-size:12px;color:var(--muted)}
+main{flex:1;width:100%;max-width:1320px;margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:32px}
+.intro{display:flex;flex-direction:column;gap:18px;padding-right:12px}
 .eyebrow{font:500 12px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-h1{font:650 clamp(30px,5vw,44px)/1.1 Fraunces,Georgia,serif;margin:8px 0 10px}
-.lead{color:var(--muted);max-width:640px;margin:0 0 28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
-a.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
-a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 10px 28px rgba(23,32,27,.12);outline:none;border-color:var(--accent)}
-.card img{width:100%;aspect-ratio:7/4.4;object-fit:cover;display:block;background:#dfe5e1}
-.card .tx{padding:16px 18px 18px}
-.card h2{font:650 24px/1.2 Fraunces,Georgia,serif;margin:4px 0 6px}
-.card p{margin:0 0 12px;color:var(--muted);font-size:15px}
-.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font:500 12px "IBM Plex Mono",monospace;background:var(--accent-soft);color:var(--accent);padding:3px 8px;border-radius:99px}
-.go{margin-top:14px;font-weight:600;color:var(--accent)}
-footer{margin-top:36px;font-size:13px;color:var(--muted)}
+h1{margin:0;font:600 clamp(34px,4.2vw,52px)/1.06 Fraunces,Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+.lead{margin:0;font-size:17px;color:var(--body)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent}
+.cta.pri{background:var(--accent);color:#fff}.cta.pri:hover{filter:brightness(1.1)}
+.cta.sec{background:var(--panel);color:var(--ink);border-color:#c4cec8}.cta.sec:hover{border-color:var(--accent)}
+.leer{margin-top:auto;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:10px;font-size:13px;color:var(--body)}
+.leer b{font-size:13px;color:var(--ink)}
+.leer div{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.src{flex:none;font:600 10.5px/1.5 "IBM Plex Mono",monospace;padding:1px 7px;border-radius:4px}
+.src.v{background:var(--accent-soft);color:var(--accent)}.src.m{background:#efe7f8;color:#5d3a8c}.src.c{background:#fbeee2;color:#8a3f0c}
+a.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--accent);outline:none}
+.card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e6ebe8}
+.card .tx{padding:22px 24px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .k{font:400 12.5px "IBM Plex Mono",monospace;color:var(--muted)}
+.card h2{margin:0;font-size:25px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.card p{margin:0;font-size:14.5px;color:var(--body)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.stats b{display:block;font:500 21px "IBM Plex Mono",monospace}.stats span{font-size:12px;color:var(--muted)}
+.go{margin-top:6px;font-weight:600;font-size:14.5px;color:var(--accent)}
+footer{border-top:1px solid var(--line);background:var(--panel);padding:16px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+footer span:last-child{font-family:"IBM Plex Mono",monospace}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+@media (max-width:1060px){main{grid-template-columns:1fr 1fr}.intro{grid-column:1/-1;padding-right:0}.leer{margin-top:4px}}
+@media (max-width:640px){main{grid-template-columns:1fr;padding:32px 18px 28px;gap:22px}.ctas{flex-direction:column}.cta{justify-content:center}}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover{transform:none}}
 </style>
 </head>
 <body>
+<header>
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d5c45"/><path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+  <div><b>Simuladores Gaumard</b><small>Guías de estudio interactivas</small></div>
+</header>
 <main>
-  <div class="eyebrow">Simulación clínica · guías de estudio</div>
-  <h1>Guías de simuladores Gaumard</h1>
-  <p class="lead">Guías interactivas en español con modelos 3D, fragmentos de video con subtítulos, casos con decisiones, listas de cotejo y exámenes. Elige un simulador.</p>
-  <div class="grid">
-    <a class="card" href="hal/">
-      <img src="hal/img/referencia-3d.jpg" alt="Simulador HAL acostado en una camilla" loading="lazy">
-      <div class="tx"><div class="eyebrow">Paciente adulto</div><h2>HAL S3201</h2>
-        <p>Vía aérea, ECG y desfibrilación, RCP, auscultación, megacódigos ACLS y monitor de signos vitales.</p>
-        <div class="tags"><span>3D</span><span>Megacódigo</span><span>Ritmos</span><span>Sonidos</span></div>
-        <div class="go">Abrir la guía de HAL →</div></div>
-    </a>
-    <a class="card" href="victoria/">
-      <img src="victoria/img/portada-3d.jpg" alt="Simuladora Victoria en posición de parto" loading="lazy">
-      <div class="tx"><div class="eyebrow">Paciente obstétrica</div><h2>Victoria S2200</h2>
-        <p>Parto y distocia de hombros, monitor fetal, hemorragia posparto, partograma, megacódigo obstétrico y modo instructor.</p>
-        <div class="tags"><span>3D</span><span>Monitor fetal</span><span>Partograma</span><span>Instructor</span></div>
-        <div class="go">Abrir la guía de Victoria →</div></div>
-    </a>
-  </div>
-  <footer>Guías de estudio independientes, hechas a partir de los videos de demostración de Gaumard. Confirma siempre los procedimientos con las guías clínicas de tu institución.</footer>
+  <section class="intro">
+    <div class="eyebrow">Laboratorio de simulación clínica</div>
+    <h1>Aprende a usar los simuladores antes de entrar al laboratorio</h1>
+    <p class="lead">Cada guía muestra el simulador en 3D, explica qué se puede practicar en él y trae casos clínicos con decisiones, listas de cotejo, sonidos y un examen de repaso. Funciona en el celular y sin internet.</p>
+    <div class="ctas"><a class="cta pri" href="hal/">Abrir guía de HAL</a><a class="cta sec" href="victoria/">Abrir guía de Victoria</a></div>
+    <div class="leer">
+      <b>Cómo leer las fichas</b>
+      <div><span class="src v">V</span>Se ve en los videos de demostración del simulador.</div>
+      <div><span class="src m">M</span>Viene de los manuales de Gaumard, explicado con otras palabras.</div>
+      <div><span class="src c">C</span>Complemento clínico: confírmalo con las guías de tu institución.</div>
+    </div>
+  </section>
+  <a class="card" href="hal/">
+    <img src="hal/img/referencia-3d.jpg" alt="Simulador HAL acostado en una camilla" loading="lazy">
+    <div class="tx"><span class="k">HAL S3201 · paciente adulto</span><h2>Emergencias y cuidados críticos</h2>
+      <p>Vía aérea, ECG y desfibrilación, RCP, auscultación, megacódigos ACLS y monitor de signos vitales.</p>
+      <div class="stats"><div><b>31</b><span>fichas</span></div><div><b>15</b><span>videos</span></div><div><b>3D</b><span>interactivo</span></div></div>
+      <span class="go">Abrir la guía de HAL →</span></div>
+  </a>
+  <a class="card" href="victoria/">
+    <img src="victoria/img/portada-3d.jpg" alt="Simuladora Victoria en posición de parto" loading="lazy">
+    <div class="tx"><span class="k">Victoria S2200 · paciente obstétrica</span><h2>Parto y emergencias obstétricas</h2>
+      <p>Parto y distocia de hombros, monitor fetal, hemorragia posparto, partograma, megacódigo obstétrico y modo instructor.</p>
+      <div class="stats"><div><b>27</b><span>fichas</span></div><div><b>19</b><span>videos</span></div><div><b>3D</b><span>interactivo</span></div></div>
+      <span class="go">Abrir la guía de Victoria →</span></div>
+  </a>
 </main>
+<footer><span>Guías de estudio independientes, hechas a partir de los videos y manuales de Gaumard. No sustituyen la capacitación oficial.</span><span>Versión de diciembre 2026</span></footer>
 </body>
 </html>
