@@ -480,7 +480,7 @@ function INTRO(){return `<div class="eyebrow">Simulación obstétrica · guía d
    <p class="analog"><b>Para ubicarte:</b> Victoria está en posición de litotomía: acostada boca arriba con las caderas y rodillas flexionadas, las piernas separadas y las pantorrillas apoyadas en las perneras. El bebé de parto va dentro de su abdomen sobre un motor, la tableta con UNI es el “cerebro” y el monitor de cabecera muestra los signos. Lo que haces sobre ella queda en la bitácora del instructor.</p>
    <p class="node" id="how3d">Arrastra para girar; usa la rueda o pellizca para acercar. Al elegir un punto la cámara se acerca y anima lo que hace la simuladora; en el parto, Victoria se vuelve translúcida para ver al bebé por dentro. Modelos 3D generados con Meshy AI a partir de los videos.</p>
    <p>En <b>Casos</b> lees trazados del monitor fetal y resuelves casos tomando decisiones, algunos contra el reloj. En <b>Procesos</b> sigues procedimientos paso a paso. En <b>Consulta</b> tienes valores y escalas, algoritmos, trazados, sonidos, diagramas y un glosario. En <b>Examen</b> pones a prueba lo que aprendiste.</p>
-   <p class="legend"><span class="src v">V</span>se ve en los videos de la carpeta · <span class="src m">M</span>manual de usuario (redactado aparte) · <span class="src c">C</span>complemento clínico general; confírmalo con tus guías y el manual del simulador · <span class="src o">O</span>sitio oficial de Gaumard, <a href="https://www.gaumard.com/victoria" target="_blank" rel="noopener">gaumard.com/victoria</a> (consultado en noviembre de 2026)</p>`;}
+   <p class="legend"><span class="src v">V</span>se ve en los videos de la carpeta · <span class="src m">M</span>manuales de Gaumard (usuario y facilitador), explicados con otras palabras · <span class="src c">C</span>complemento clínico general; confírmalo con tus guías y el manual del simulador · <span class="src o">O</span>sitio oficial de Gaumard, <a href="https://www.gaumard.com/victoria" target="_blank" rel="noopener">gaumard.com/victoria</a> (consultado en noviembre de 2026)</p>`;}
 
 
 // ---------- utilidades
@@ -1492,6 +1492,18 @@ const BISHOP=[['Dilatación (cm)','0','1–2','3–4','5 o más'],['Borramiento 
 const CATS=[['Categoría I','Normal','FCF 110–160, variabilidad moderada, sin desaceleraciones tardías ni variables; puede haber tempranas y aceleraciones.','Vigilancia de rutina.'],
  ['Categoría II','Indeterminado','Todo lo que no es I ni III: taquicardia, bradicardia sin variabilidad ausente, variabilidad mínima, desaceleraciones recurrentes con variabilidad.','Reanimación intrauterina, buscar la causa y reevaluar.'],
  ['Categoría III','Anormal','Variabilidad ausente con tardías, variables recurrentes o bradicardia; o patrón sinusoidal.','Reanimación intrauterina y nacimiento urgente si no se resuelve.']];
+const LABS=[
+ ['Hemoglobina','11 a 14 g/dl','Baja con sangrado; una caída rápida pide buscar hemorragia oculta.'],
+ ['Plaquetas','150 000 a 400 000/µl','Menos de 100 000: preeclampsia grave o síndrome HELLP; también en CID.'],
+ ['Leucocitos','6 000 a 16 000/µl (más en el parto)','Muy altos con fiebre: piensa en infección.'],
+ ['Fibrinógeno','300 a 600 mg/dl','Menos de 200 en una hemorragia: coagulopatía grave, transfundir.'],
+ ['TP e INR','Normales o algo cortos','Alargados: CID por desprendimiento, embolia o hemorragia masiva.'],
+ ['Creatinina','0.4 a 0.8 mg/dl','Más de 1.1: daño renal, preeclampsia grave.'],
+ ['AST y ALT','Menos de 35 U/l','El doble o más: preeclampsia grave o HELLP.'],
+ ['Glucosa en ayuno','Menos de 92 mg/dl','Más alta: diabetes gestacional; vigila al recién nacido por hipoglucemia.'],
+ ['Magnesio sérico (con sulfato)','4.8 a 8.4 mg/dl','Más de 9: se pierden los reflejos; más de 12: paro respiratorio.'],
+ ['Lactato','Menos de 2 mmol/l','Más de 2 en una hemorragia o sepsis: mala perfusión.'],
+ ['Gasometría arterial','pH 7.40 a 7.47, PaCO₂ 28 a 32','En el embarazo la PaCO₂ es baja; una "normal" de 40 ya sugiere falla respiratoria.']];
 const CUIDADO=[
  ['Antes de la práctica',[
   [V,'Carga a Victoria: el puerto está bajo el brazo derecho, debajo de un parche de piel. Con batería dura unas 10 horas.'],
@@ -1541,6 +1553,19 @@ const PROBLEMAS=[
  ['El audio en vivo tiene eco o no se oye','Canal con ruido, tableta lejos o audífonos mal conectados.','Cambia de canal, acércate (hasta unos 50 m a la vista) y conecta los audífonos antes de abrir UNI.'],
  ['Se detecta intubación sin tubo','El sensor de intubación necesita recalibrarse.','Quita todo de la vía aérea y reinicia el sensor desde Calibración.']];
 const GLOS={
+ 'ISBARR':'Forma ordenada de pasar un caso: identifícate, situación, antecedentes, valoración, recomendación y repetir lo acordado.',
+ 'QBL':'Cuantificación de la pérdida de sangre: pesar gasas y compresas y medir lo recolectado en vez de calcular a ojo.',
+ 'protocolo de transfusión masiva':'Envío rápido de paquetes de sangre, plasma y plaquetas en proporción fija para una hemorragia grave.',
+ 'embolia de líquido amniótico':'Reacción súbita al paso de líquido amniótico a la sangre materna: falta de aire, choque, paro y coagulopatía.',
+ 'desprendimiento de placenta':'La placenta se separa de la pared del útero antes del nacimiento. Da dolor constante, útero duro y sangrado oscuro.',
+ 'toxicidad por magnesio':'Exceso de sulfato de magnesio: se pierden los reflejos, baja la respiración y puede haber paro. El antídoto es el gluconato de calcio.',
+ 'gluconato de calcio':'Antídoto del sulfato de magnesio. Se da 1 g IV lento, en 5 a 10 minutos.',
+ 'llenado capilar':'Tiempo en que la uña recupera el color tras apretarla. Normal: 2 segundos o menos.',
+ 'versión cefálica externa':'Maniobra por fuera del abdomen para girar a un bebé en nalgas y dejarlo de cabeza.',
+ 'Mauriceau':'Maniobra para sacar la cabeza en el parto en nalgas: el bebé sobre el antebrazo y la cabeza flexionada sin jalar del cuello.',
+ 'Gaskin':'Poner a la madre en cuatro puntos (manos y rodillas) para destrabar los hombros en una distocia.',
+ 'Zavanelli':'Regresar la cabeza del bebé al útero para hacer una cesárea cuando nada más resuelve la distocia.',
+ 'CID':'Coagulación intravascular diseminada: se gastan los factores de coagulación y sangra por todos lados.',
  'Release Baby':'Botón de la pestaña Labor de UNI que abre el seguro interno del bebé para soltarlo del motor de parto.',
  'Connect Baby':'Botón de la pestaña Labor de UNI que enlaza al bebé con el motor después de unirlo con la varilla.',
  'signo de tortuga':'La cabeza ya salida se retrae contra el periné con cada contracción. Es el signo típico de la distocia de hombros.',
@@ -1633,6 +1658,7 @@ const tbl=(head,rows,num)=>`<table class="vt"><thead><tr>${head.map(h=>`<th>${h}
 function refCard(){let h=`${refNav()}<div class="eyebrow">Consulta rápida</div><h1>${REFSEC[refSec]}</h1>`;
   if(refSec==='valores')h+=`<p class="node">Embarazada en trabajo de parto y posparto</p>${tbl(['Signo','Normal','Cuándo preocuparse'],VALORES)}
    <h3>Apgar del recién nacido</h3><p class="node">Al minuto y a los 5 minutos. 7 a 10: normal; 4 a 6: moderadamente deprimido; 0 a 3: grave.</p>${tbl(['Signo','0','1','2'],APGAR)}
+   <h3>Laboratorios en el embarazo</h3><p class="node">Valores aproximados de tercer trimestre; cada laboratorio tiene sus rangos.</p>${tbl(['Estudio','Normal','Cuándo preocuparse'],LABS)}
    <h3>Puntaje de Bishop</h3><p class="node">8 o más: cuello favorable para la inducción.</p>${tbl(['Parámetro','0','1','2','3'],BISHOP)}
    <p class="legend"><span class="src c">C</span>Valores de referencia generales; pueden variar según la guía o el laboratorio.</p>`;
   if(refSec==='trazados')h+=`<p>Así se clasifica el trazado del monitor fetal (NICHD/ACOG). Toca <b>Ver en el monitor</b> para verlo en movimiento.</p>${tbl(['Categoría','Qué es','Cómo se ve','Qué se hace'],CATS)}
@@ -1640,7 +1666,7 @@ function refCard(){let h=`${refNav()}<div class="eyebrow">Consulta rápida</div>
    <p class="legend"><span class="src c">C</span>Trazados dibujados para estudiar (10 minutos), no son registros reales.</p>`;
   if(refSec==='cuidado')h+=`<p>Para que Victoria y el bebé duren y funcionen bien en cada práctica.</p>${CUIDADO.map(([t,a])=>sec(t,li(a))).join('')}
    <h3>Capacidades</h3>${tbl(['Qué','Cuánto'],CAPAC)}
-   <p class="legend"><span class="src v">V</span>visto en los videos · <span class="src m">M</span>manual de usuario, explicado con otras palabras · <span class="src c">C</span>cuidado general de simuladores de vinilo y silicona.</p>`;
+   <p class="legend"><span class="src v">V</span>visto en los videos · <span class="src m">M</span>manuales de Gaumard, explicados con otras palabras · <span class="src c">C</span>cuidado general de simuladores de vinilo y silicona.</p>`;
   if(refSec==='problemas')h+=`<p>Lo que más suele fallar con Victoria y el bebé, y cómo resolverlo antes de llamar al soporte.</p>${tbl(['Qué pasa','Por qué','Qué hacer'],PROBLEMAS)}
    <p class="node">Si nada funciona: cierra UNI, desconecta el módulo de radio unos 5 segundos, vuelve a conectarlo y abre UNI otra vez. Para llamar al soporte ten a la mano el número de serie y el simulador cerca.</p>
    <p class="legend"><span class="src m">M</span>Basado en el capítulo de solución de problemas del manual de usuario, explicado con otras palabras.</p>`;
@@ -1800,6 +1826,117 @@ card.addEventListener('click',e=>{if(mode!=='consulta'||refSec!=='partograma')re
 
 // llanto corto del recién nacido para la animación del nacimiento (solo si ya se tocó la página: el audio lo exige)
 window.cryOnce=()=>{const a=ac();if(!a)return;const g=a.createGain();g.gain.value=.55;g.connect(a.destination);const t=a.currentTime+.05;cry(a,g,t);cry(a,g,t+1.5);setTimeout(()=>g.disconnect(),4000);};
+// ---------- Casos basados en los escenarios de la guía del facilitador (redactados aparte, con otras pacientes y otros valores)
+CASOS.embolia={t:'Embolia de líquido amniótico',cat:'Caso con reloj · trabajo de parto',base:105,var:2,varTxt:'Mínima',cp:2.5,cd:1,cA:60,dec:'late',mhr:124,sys:104,dia:66,spo2:93,
+  ves:'Trabajo de parto activo poco después de romperse las membranas. Desaceleraciones tardías, FC materna en ascenso y SpO₂ que baja.',man:'Falta de aire súbita, sensación de que algo anda muy mal, hipotensión y luego paro. Es rara, impredecible y muy grave.',
+  hacer:[[C,'Pide ayuda y código, oxígeno, dos vías y sangre. Si hay paro: RCP con desplazamiento uterino y cesárea perimortem a los 4 a 5 minutos.'],[C,'Espera coagulopatía (CID): prepara plasma, plaquetas y crioprecipitados.']],
+  prog:[[M,'En la guía del facilitador el caso pasa por disnea, inconsciencia, fibrilación ventricular y cesárea urgente; el tablero eCPR califica las compresiones.']]};
+SIM.embolia={reloj:1,rl:'Tiempo desde el primer síntoma',hito:'Inicio de RCP',lim:120,meta:'antes de 2 minutos del paro',intro:'Multigesta de 40 semanas con 6 cm. Hace 10 minutos se rompieron las membranas. De pronto dice que no puede respirar y que se siente rara.',ini:'a',n:{
+ a:{v:{mhr:124,sys:104,dia:66,spo2:93},a3d:'monitoreo',txt:'FC 124, PA 104/66, FR 30, SpO₂ 93 %. La FCF tiene desaceleraciones tardías.',ops:[
+  {t:'Pide ayuda, oxígeno con mascarilla y una segunda vía IV',ok:1,dt:30,fb:'Correcto: el deterioro es rápido y hacen falta manos, oxígeno y accesos desde el inicio.',ir:'b'},
+  {t:'Tranquilízala, es ansiedad del trabajo de parto; vuelve a medir en 15 minutos',ok:0,dt:300,fb:'Disnea súbita con hipoxemia tras romper membranas no es ansiedad.',ir:'x'},
+  {t:'Dale un ansiolítico IV para que respire más tranquila',ok:0,dt:120,fb:'Un sedante deprime la respiración en una paciente que ya está hipóxica.',ir:'x'},
+  {t:'Pide una radiografía de tórax y espera el resultado para decidir',ok:0,dt:300,fb:'Es una urgencia clínica: no se espera a un estudio para actuar.',ir:'x'}]},
+ b:{v:{mhr:0,sys:0,dia:0,spo2:0,base:90,var:0,dec:null},a3d:'rcp',txt:'Deja de responder. No tiene pulso y el monitor muestra fibrilación ventricular.',ops:[
+  {t:'RCP con desplazamiento uterino y desfibrila',ok:1,dt:20,fb:'Así se hace: compresiones, útero desplazado y descarga para un ritmo desfibrilable.',ir:'c',hito:1},
+  {t:'Busca primero un acceso central para la adrenalina',ok:0,dt:180,fb:'Las compresiones y la descarga van antes que cualquier acceso.',ir:'x2'},
+  {t:'Ponla boca arriba plana y empieza compresiones sin desplazar el útero',ok:0,dt:60,fb:'Sin desplazar el útero la vena cava sigue aplastada y la RCP rinde poco.',ir:'c'},
+  {t:'Espera a que llegue el anestesiólogo para intubar antes de comprimir',ok:0,dt:180,fb:'La vía aérea no retrasa las compresiones.',ir:'x2'}]},
+ c:{v:{mhr:0,sys:0,dia:0,spo2:0,base:80},a3d:'cesarea',txt:'Van 4 minutos de paro sin recuperar pulso. El útero llega por arriba del ombligo.',ops:[
+  {t:'Cesárea perimortem ahí mismo, sin detener la RCP',ok:1,dt:60,fb:'Correcto: vaciar el útero mejora la RCP de la madre y da una oportunidad al bebé.',ir:'fb'},
+  {t:'Trasládala al quirófano para hacer la cesárea con todo el equipo',ok:0,dt:300,fb:'El traslado interrumpe la RCP y gasta minutos: se hace donde está.',ir:'fm'},
+  {t:'Sigue la RCP 20 minutos más antes de pensar en la cesárea',ok:0,dt:600,fb:'Pasados los 5 minutos la cesárea pierde casi todo su beneficio.',ir:'fmal'},
+  {t:'Suspende la reanimación porque la embolia casi siempre es mortal',ok:0,dt:30,fb:'Muchas pacientes sobreviven con reanimación y cesárea oportunas.',ir:'fmal'}]},
+ x:{v:{mhr:0,sys:0,dia:0,spo2:0,base:80,var:0,dec:null},a3d:'rcp',txt:'Mientras tanto se pone gris y deja de responder: está en paro.',ops:[
+  {t:'Código y RCP con desplazamiento uterino de inmediato',ok:1,dt:30,fb:'Bien, aunque se perdió tiempo antes del paro.',ir:'c',hito:1},
+  {t:'Toma otra vez los signos para confirmar el paro',ok:0,dt:120,fb:'Sin pulso no hay nada que confirmar: se empieza RCP.',ir:'x2'},
+  {t:'Llama al médico de guardia y espera instrucciones',ok:0,dt:180,fb:'Cualquier persona entrenada empieza la RCP.',ir:'x2'},
+  {t:'Sube el flujo de oxígeno y observa un momento',ok:0,dt:120,fb:'Sin circulación el oxígeno no llega a ningún lado.',ir:'x2'}]},
+ x2:{v:{mhr:0,sys:0,dia:0,spo2:0,base:60},a3d:'rcp',txt:'Ya pasaron varios minutos sin compresiones efectivas.',ops:[
+  {t:'RCP con desplazamiento uterino, descarga y cesárea perimortem',ok:1,dt:60,fb:'Es lo correcto, pero muy tarde.',ir:'fmal',hito:1},
+  {t:'Sigue preparando el acceso central',ok:0,dt:120,fb:'Sin compresiones no hay salida.',ir:'fmal'},
+  {t:'Pide una gasometría',ok:0,dt:120,fb:'No cambia nada ahora.',ir:'fmal'},
+  {t:'Avisa a la familia',ok:0,dt:120,fb:'Primero la reanimación.',ir:'fmal'}]},
+ fb:{v:{mhr:128,sys:86,dia:50,spo2:92,base:0,cp:0},a3d:'cesarea',fin:'bien',cierre:'Recuperó pulso al minuto de nacer el bebé. Pasó a terapia intensiva con coagulopatía que se trató con sangre y plasma. El bebé necesitó ventilación breve y se recuperó.'},
+ fm:{v:{mhr:136,sys:78,dia:44,spo2:90,base:0,cp:0},a3d:'cesarea',fin:'medio',cierre:'Recuperó pulso tras la cesárea, pero el traslado alargó el paro. El bebé nació deprimido y pasó a terapia neonatal.'},
+ fmal:{v:{mhr:0,sys:0,dia:0,spo2:0,base:0,cp:0},a3d:'rcp',fin:'mal',cierre:'No recuperó pulso. En la embolia de líquido amniótico lo que más cambia el resultado es empezar la RCP sin demora y hacer la cesárea perimortem a los 4 a 5 minutos.'}}};
+
+CASOS.magtox={t:'Toxicidad por sulfato de magnesio',cat:'Caso con reloj · posparto',base:0,var:0,varTxt:'---',cp:0,cd:1,cA:0,mhr:82,sys:110,dia:72,spo2:94,
+  ves:'Ya nació el bebé. La FC baja y aparecen extrasístoles; la frecuencia respiratoria cae.',man:'Puérpera con preeclampsia en infusión de sulfato de magnesio: somnolienta, sin reflejos rotulianos y con poca orina.',
+  hacer:[[C,'Suspende la infusión, oxígeno, gluconato de calcio 1 g IV lento y pide magnesio sérico. Si deja de respirar, ventila; si hay paro, RCP.']],
+  prog:[[M,'La guía del facilitador sugiere tener a la mano un kit para toxicidad por magnesio y llevar el caso hasta un posible código azul.']]};
+SIM.magtox={reloj:1,rl:'Tiempo desde que la encuentras',hito:'Gluconato de calcio',lim:300,meta:'antes de 5 minutos',intro:'Puérpera de 6 horas con preeclampsia grave. Lleva sulfato de magnesio a 2 g/h. La encuentras muy dormida.',ini:'a',n:{
+ a:{v:{mhr:82,sys:110,dia:72,spo2:94},a3d:'farmacos',txt:'Cuesta despertarla. FR 10, reflejos rotulianos ausentes y en la sonda hay 40 ml en 4 horas.',ops:[
+  {t:'Suspende el magnesio, pide ayuda y da oxígeno',ok:1,dt:30,fb:'Correcto: sin reflejos, con FR baja y poca orina hay que pensar en toxicidad.',ir:'b'},
+  {t:'Sube el magnesio por si está por convulsionar',ok:0,dt:60,fb:'Más magnesio empeora la depresión respiratoria y cardíaca.',ir:'x'},
+  {t:'Déjala dormir: está cansada por el parto',ok:0,dt:300,fb:'La somnolencia con estos signos no es cansancio.',ir:'x'},
+  {t:'Dale un diurético y vuelve a revisar en una hora',ok:0,dt:300,fb:'El diurético no revierte la toxicidad y hace perder tiempo.',ir:'x'}]},
+ b:{v:{mhr:76,sys:104,dia:66,spo2:95},a3d:'farmacos',txt:'Llegan refuerzos. Sigue con FR de 8 y extrasístoles en el monitor.',ops:[
+  {t:'Gluconato de calcio 1 g IV en 5 a 10 minutos',ok:1,dt:60,fb:'Es el antídoto: estabiliza el corazón mientras baja el magnesio.',ir:'fb',hito:1},
+  {t:'Gluconato de calcio en bolo rápido, en segundos',ok:0,dt:30,fb:'Muy rápido puede causar arritmias: se pasa lento.',ir:'fm',hito:1},
+  {t:'Bicarbonato IV para corregir la acidosis',ok:0,dt:90,fb:'No es el antídoto.',ir:'x'},
+  {t:'Naloxona IV por si es un efecto de opioides',ok:0,dt:90,fb:'El cuadro es del magnesio: la naloxona no lo revierte.',ir:'x'}]},
+ x:{v:{mhr:56,sys:86,dia:48,spo2:89},a3d:'farmacos',txt:'FR de 6, SpO₂ 89 %, FC 56 con arritmia.',ops:[
+  {t:'Suspende el magnesio, ventila con bolsa-mascarilla y gluconato de calcio IV lento',ok:1,dt:60,fb:'Bien, aunque llegó a depresión respiratoria.',ir:'fm',hito:1},
+  {t:'Solo oxígeno con mascarilla y observa',ok:0,dt:180,fb:'Con FR de 6 necesita ventilación y el antídoto.',ir:'fmal'},
+  {t:'Bolo de sulfato de magnesio por si convulsiona',ok:0,dt:60,fb:'Empeora todo.',ir:'fmal'},
+  {t:'Pide una placa de tórax',ok:0,dt:180,fb:'No es momento.',ir:'fmal'}]},
+ fb:{v:{mhr:84,sys:118,dia:76,spo2:98},a3d:'farmacos',fin:'bien',cierre:'Despertó a los 20 minutos y la FR subió a 14. El magnesio sérico estaba muy alto por la poca orina. Siguió con vigilancia estrecha de reflejos, respiración y diuresis.'},
+ fm:{v:{mhr:78,sys:106,dia:68,spo2:96},a3d:'farmacos',fin:'medio',cierre:'Se recuperó, pero necesitó ventilación asistida un rato y pasó a terapia intermedia. Revisar reflejos, FR y orina cada hora detecta la toxicidad antes.'},
+ fmal:{v:{mhr:0,sys:0,dia:0,spo2:0},a3d:'rcp',fin:'mal',cierre:'Hizo paro respiratorio y luego cardíaco. En la toxicidad por magnesio: suspender la infusión, ventilar y dar gluconato de calcio lento.'}}};
+
+CASOS.desprend={t:'Desprendimiento de placenta',cat:'Caso con reloj · anteparto',base:150,var:3,varTxt:'Mínima',cp:1.5,cd:1.2,cA:70,dec:'late',mhr:112,sys:98,dia:62,spo2:97,
+  ves:'Contracciones muy frecuentes, casi sin relajación, con desaceleraciones tardías y variabilidad mínima.',man:'Dolor abdominal constante, útero duro como tabla y sangrado oscuro, después de un golpe en el abdomen.',
+  hacer:[[C,'Dos vías gruesas, laboratorios con fibrinógeno, sangre lista, y nacimiento urgente si el bebé o la madre se deterioran.'],[C,'El sangrado visible puede ser mucho menor que el real: vigila el choque.']],
+  prog:[[M,'La guía del facilitador usa un accidente de auto como antecedente y lleva el caso hasta la preparación para terapia intensiva.']]};
+SIM.desprend={reloj:1,rl:'Tiempo desde la llegada',hito:'Decisión de nacimiento',lim:600,meta:'antes de 10 minutos',intro:'Embarazo de 36 semanas. Hace una hora se cayó por las escaleras y se golpeó el abdomen. Llega con dolor que no se le quita.',ini:'a',n:{
+ a:{v:{mhr:112,sys:98,dia:62,spo2:97},a3d:'monitoreo',txt:'Útero duro y doloroso todo el tiempo, sangrado vaginal oscuro escaso. FCF con tardías y variabilidad mínima.',ops:[
+  {t:'Monitoreo continuo, dos vías gruesas y cruzar sangre',ok:1,dt:60,fb:'Correcto: sospecha de desprendimiento y hay que prepararse para sangrado y nacimiento.',ir:'b'},
+  {t:'Tacto vaginal para ver cuánto ha dilatado',ok:0,dt:60,fb:'Antes de explorar hay que descartar placenta previa; además se pierde tiempo.',ir:'x'},
+  {t:'Analgésico y alta con cita en 24 horas',ok:0,dt:300,fb:'Un golpe abdominal con útero duro y sangrado no se manda a casa.',ir:'x'},
+  {t:'Uteroinhibidor para quitar las contracciones',ok:0,dt:120,fb:'En un desprendimiento las contracciones no se frenan con tocolíticos.',ir:'x'}]},
+ b:{v:{mhr:122,sys:90,dia:56,spo2:96,base:95,var:1},a3d:'monitoreo',txt:'La FCF cae a 95 lpm y no se recupera. La madre tiene FC 122 y PA 90/56.',ops:[
+  {t:'Cesárea urgente con sangre lista y equipo neonatal',ok:1,dt:120,fb:'Así es: bradicardia fetal sostenida con desprendimiento pide nacimiento inmediato.',ir:'fb',hito:1},
+  {t:'Espera a la dilatación completa para un parto vaginal',ok:0,dt:600,fb:'El bebé no aguanta horas con bradicardia.',ir:'fmal'},
+  {t:'Solo cristaloides y vuelve a valorar en 30 minutos',ok:0,dt:600,fb:'Los líquidos no resuelven el desprendimiento.',ir:'fm'},
+  {t:'Pide un ultrasonido formal antes de decidir',ok:0,dt:300,fb:'El ultrasonido puede no verlo y retrasa el nacimiento.',ir:'fm'}]},
+ x:{v:{mhr:128,sys:84,dia:50,spo2:96,base:90,var:0},a3d:'monitoreo',txt:'Más sangrado y dolor. FC materna 128, PA 84/50, FCF 90 lpm.',ops:[
+  {t:'Dos vías, sangre y cesárea urgente',ok:1,dt:120,fb:'Correcto, aunque con tiempo perdido.',ir:'fm',hito:1},
+  {t:'Ultrasonido completo primero',ok:0,dt:300,fb:'Ya no hay tiempo.',ir:'fmal'},
+  {t:'Analgesia y observa',ok:0,dt:300,fb:'Está en choque.',ir:'fmal'},
+  {t:'Tocolítico IV',ok:0,dt:120,fb:'Contraindicado.',ir:'fmal'}]},
+ fb:{v:{mhr:104,sys:102,dia:64,spo2:98,base:0,cp:0},a3d:'cesarea',fin:'bien',cierre:'Se encontró un desprendimiento de un tercio de la placenta con coágulo detrás. El bebé nació con Apgar de 6 y 8. La madre necesitó 2 unidades de sangre y vigilancia de la coagulación.'},
+ fm:{v:{mhr:116,sys:92,dia:54,spo2:97,base:0,cp:0},a3d:'cesarea',fin:'medio',cierre:'El bebé nació deprimido y pasó a terapia neonatal. La madre tuvo coagulopatía leve. Decidir el nacimiento al ver la bradicardia habría ganado minutos.'},
+ fmal:{v:{mhr:140,sys:70,dia:38,spo2:94,base:0,cp:0},a3d:'hpp',fin:'mal',cierre:'Muerte fetal y coagulopatía materna con transfusión masiva. En el desprendimiento con bradicardia fetal, el nacimiento urgente es lo que más ayuda.'}}};
+
+CASOS.nalgas={t:'Parto en nalgas inesperado',cat:'Caso con reloj · expulsivo',base:150,var:7,varTxt:'Moderada',cp:2,cd:1,cA:70,mhr:100,sys:116,dia:72,spo2:99,
+  ves:'Expulsivo avanzado con contracciones cada 2 minutos y trazado tranquilizador.',man:'Al explorar asoman las nalgas: ya no da tiempo de cesárea. Se atiende el parto sin jalar al bebé.',
+  hacer:[[C,'Pide ayuda y equipo neonatal, deja que el cuerpo salga solo hasta el ombligo, saca los brazos y la cabeza con la cabeza flexionada.']],
+  prog:[[M,'Victoria hace partos en nalgas con la varilla larga y los sensores de la cadera del bebé registran sus movimientos.']]};
+SIM.nalgas={reloj:1,rl:'Tiempo desde que ves las nalgas',hito:'Nacimiento',lim:300,meta:'antes de 5 minutos',intro:'Adolescente de 36 semanas sin control prenatal. Llega con dilatación completa y ganas de pujar. Al explorarla ves las nalgas del bebé.',ini:'a',n:{
+ a:{v:{},a3d:'parto',txt:'Nalgas visibles en el periné, contracciones cada 2 minutos.',ops:[
+  {t:'Pide ayuda y deja que el cuerpo salga solo',ok:1,dt:30,fb:'Correcto: las manos fuera hasta que salga el ombligo; jalar hace que se extiendan los brazos y la cabeza.',ir:'b'},
+  {t:'Jala de las piernas para acelerar la salida',ok:0,dt:30,fb:'La tracción hace que se levanten los brazos y la cabeza se extienda.',ir:'x'},
+  {t:'Empuja al bebé de regreso y corre a cesárea',ok:0,dt:300,fb:'Con las nalgas en el periné ya no se regresa.',ir:'x'},
+  {t:'Pide que deje de pujar hasta que llegue el médico',ok:0,dt:180,fb:'El parto ya va: frenarlo no ayuda.',ir:'b'}]},
+ b:{v:{base:130},a3d:'parto',txt:'Salen las piernas y el cuerpo hasta el ombligo. La espalda ve hacia arriba.',ops:[
+  {t:'Toma la pelvis y gíralo para sacar cada brazo',ok:1,dt:60,fb:'Bien: se saca cada brazo cruzándolo por el pecho cuando su hombro queda adelante.',ir:'c'},
+  {t:'Gíralo para que la espalda vea hacia abajo',ok:0,dt:60,fb:'Con la espalda abajo la barbilla se atora en el pubis.',ir:'x'},
+  {t:'Toma al bebé del abdomen para tener mejor agarre',ok:0,dt:30,fb:'Se sostiene de la pelvis y los muslos para no lastimar órganos.',ir:'c'},
+  {t:'Corta el cordón para que no estorbe',ok:0,dt:30,fb:'El bebé todavía depende del cordón.',ir:'x'}]},
+ c:{v:{base:115},a3d:'parto',txt:'Ya salieron los brazos. Solo falta la cabeza.',ops:[
+  {t:'Saca la cabeza flexionada, con presión suprapúbica',ok:1,dt:60,fb:'Es la maniobra de Mauriceau: la cabeza sale flexionada y sin tracción.',ir:'fb',hito:1},
+  {t:'Jala del cuello con fuerza hacia abajo',ok:0,dt:30,fb:'Puede lesionar el plexo braquial y la columna.',ir:'fm',hito:1},
+  {t:'Espera 10 minutos a que la cabeza salga sola',ok:0,dt:300,fb:'Con la cabeza atrapada el cordón queda comprimido.',ir:'fmal'},
+  {t:'Presiona el fondo del útero con fuerza',ok:0,dt:60,fb:'La presión en el fondo no está indicada; se usa la suprapúbica.',ir:'fm',hito:1}]},
+ x:{v:{base:95,var:3},a3d:'parto',txt:'Los brazos se levantaron junto a la cabeza y el bebé no baja. La FCF cae.',ops:[
+  {t:'Rota al bebé para bajar cada brazo y saca la cabeza flexionada',ok:1,dt:120,fb:'Así se liberan los brazos, aunque se perdió tiempo.',ir:'fm',hito:1},
+  {t:'Jala más fuerte',ok:0,dt:60,fb:'Empeora el atrapamiento.',ir:'fmal'},
+  {t:'Espera más contracciones',ok:0,dt:300,fb:'No va a bajar solo.',ir:'fmal'},
+  {t:'Corta el cordón',ok:0,dt:60,fb:'Le quitas el oxígeno.',ir:'fmal'}]},
+ fb:{v:{base:0,cp:0},a3d:'parto',fin:'bien',cierre:'El bebé nació a los 4 minutos con Apgar de 7 y 9. Lo que funcionó fue no jalar, sacar los brazos con calma y la cabeza flexionada.'},
+ fm:{v:{base:0,cp:0},a3d:'parto',fin:'medio',cierre:'El bebé nació con Apgar de 4 y 7 y necesitó ventilación breve. Las manos fuera al inicio evitan que los brazos se levanten.'},
+ fmal:{v:{base:0,cp:0},a3d:'parto',fin:'mal',cierre:'La cabeza quedó atrapada varios minutos y el bebé nació muy deprimido. En el parto en nalgas: sin tracción, brazos uno por uno y cabeza flexionada.'}}};
 
 
 drawBody();card.innerHTML=featCard(null);renderList();renderLegend();applyLink();
