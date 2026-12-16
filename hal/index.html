@@ -145,7 +145,7 @@ h1{font:650 26px/1.15 var(--f-display);margin:6px 0 4px;text-wrap:balance}
 .card p{margin:12px 0 0;max-width:62ch}
 .card ul,.card ol{margin:12px 0 0;padding-left:20px;display:grid;gap:7px}
 .src{display:inline-block;font:600 10.5px var(--f-mono);padding:1px 5px;border-radius:4px;margin-right:6px;vertical-align:1px;border:1px solid currentColor}
-.src.v{color:var(--accent)} .src.c{color:var(--warn)} .src.o{color:#3f7fc2}
+.src.v{color:var(--accent)} .src.c{color:var(--warn)} .src.o{color:#3f7fc2} .src.m{color:#7a4fb0}
 .legend{font-size:12px;color:var(--muted);margin-top:14px}
 .list{padding:10px 14px 14px;overflow:auto;flex:0 1 auto;max-height:44%}
 @media (max-width:900px){.list{max-height:none}}
@@ -276,7 +276,7 @@ function loaderProg(k,msg){const b=document.getElementById('lbar');if(!b)return;
 function loaderDone(){const l=document.getElementById('loader');if(!l||l.classList.contains('out'))return;loaderProg(1);setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.hidden=true,500);},150);}
 setTimeout(loaderDone,25000);
 // ---------- datos
-const V='v', C='c';
+const V='v', C='c', M='m';
 // clip: [video Hal N, inicio s, fin s]
 const CLIPS={ojos:[2,0,48],cianosis:[2,47,60],voz:[4,0,34],convulsiones:[8,0,19],intubacion:[3,0,62],bvm:[3,62,100],traqueo:[3,100,146],estridor:[3,146,166],
  pulmones:[5,0,96],torax:[5,94,128],co2:[5,128,176],ventilador:[5,176,300],compliance:[5,336,420],corazon:[6,0,66],ecg:[6,66,178],desfib:[6,178,200],rcp:[6,198,222],
@@ -455,6 +455,26 @@ const CASOS={
   ves:'Hay actividad eléctrica en el monitor; tendrás que decidir si hay pulso y qué la causa.',man:'Hombre de 58 años encontrado sin respuesta en su cama.',hacer:[[C,'Sin ritmo desfibrilable: RCP y epinefrina lo antes posible, y buscar las H y las T.'],[C,'En hemodiálisis que faltó a sesión, piensa en hiperpotasemia.']],prog:[[V,'El instructor elige el ritmo y la respuesta a fármacos desde el software o con un escenario.']]},
  mega3:{t:'Megacódigo 3: palpitaciones en urgencias',r:'svt',hr:180,sys:78,dia:46,rr:24,spo2:94,etco2:32,temp:36.9,
   ves:'Taquicardia en el monitor; tendrás que decidir si está estable o inestable.',man:'Mujer de 40 años con palpitaciones desde hace una hora.',hacer:[[C,'Inestable: cardioversión sincronizada. Estable con QRS estrecho regular: maniobras vagales y adenosina.']],prog:[[V,'Ritmos supraventriculares y respuesta a la cardioversión desde el software.']]},
+ iam:{t:'Infarto con elevación del ST',r:'sinus',hr:132,sys:148,dia:94,rr:28,spo2:91,etco2:34,temp:36.9,
+  ves:'Taquicardia sinusal; en el ECG de 12 derivaciones hay elevación del ST en las derivaciones anteriores y laterales.',man:'Sudoroso, con dolor opresivo en el pecho. Crepitantes en ambas bases y un soplo sistólico que va creciendo.',hacer:[[C,'ECG de 12 derivaciones en los primeros 10 minutos y laboratorios cardíacos urgentes.'],[C,'Aspirina masticada; nitroglicerina si la presión lo permite; oxígeno solo si la SpO₂ baja de 90 %; analgesia.'],[C,'Reperfusión: angioplastia (ICP) si llega a tiempo; si el hospital con hemodinamia está lejos, trombólisis.'],[C,'Vigila el edema pulmonar (espuma rosada, crepitantes que suben) y ten listo el desfibrilador.']],prog:[[M,'La guía del facilitador de HAL lo plantea como un caso que pasa de dolor de pecho a edema pulmonar y luego a FV si el equipo no reconoce el deterioro.'],[M,'Los laboratorios del caso se muestran desde UNI cuando el alumno los pide.']]},
+ sepsis_pie:{t:'Sepsis por úlcera de pie diabético',r:'sinus',hr:122,sys:88,dia:50,rr:24,spo2:97,etco2:31,temp:38.1,
+  ves:'Taquicardia sinusal con presión baja.',man:'Pie con una úlcera infectada y mal olor; piel caliente, respira rápido.',hacer:[[C,'Cultivos de sangre y de la herida, lactato y antibiótico de amplio espectro en la primera hora.'],[C,'Cristaloide 30 ml/kg si hay hipotensión o lactato alto.'],[C,'Si la presión no sube con líquidos: norepinefrina para una presión media de 65 o más.'],[C,'Control del foco: valoración por cirugía para limpiar o amputar.']],prog:[[M,'El manual lo arma como sepsis que progresa a shock séptico y paro si no se reconoce a tiempo.']]},
+ fa_rvr:{t:'Fibrilación auricular rápida',r:'af',hr:146,sys:132,dia:84,rr:20,spo2:97,etco2:36,temp:36.8,
+  ves:'Ritmo irregularmente irregular, sin ondas P, a unos 145.',man:'Siente palpitaciones y algo de falta de aire, pero está despierto y con buena presión.',hacer:[[C,'Primero decide si está estable: presión, estado mental, dolor de pecho, falla cardíaca.'],[C,'Estable: controlar la frecuencia con diltiazem o un betabloqueador IV.'],[C,'Inestable: cardioversión sincronizada con sedación.'],[C,'Más de 48 horas o tiempo desconocido: riesgo de coágulo; anticoagular antes de cardiovertir si está estable.']],prog:[[M,'En la guía del facilitador el caso tiene dos caminos: control con fármacos o cardioversión, que puede salir mal si se hace sin preparar.']]},
+ epoc:{t:'EPOC exacerbado',r:'sinus',hr:124,sys:110,dia:58,rr:30,spo2:86,etco2:56,temp:37.6,co2shape:'fin',
+  ves:'Taquicardia, SpO₂ baja y capnografía en “aleta de tiburón” con CO₂ alto.',man:'Usa los músculos del cuello para respirar, labios fruncidos, sibilancias y espiración larga.',hacer:[[C,'Oxígeno con meta de SpO₂ 88–92 %; demasiado oxígeno puede subir aún más el CO₂.'],[C,'Broncodilatadores (salbutamol con ipratropio), esteroide y antibiótico si el esputo cambió.'],[C,'Ventilación no invasiva (BiPAP) si hay acidosis respiratoria o mucho trabajo para respirar.'],[C,'Intubar si la BiPAP falla, se duerme o no protege la vía aérea.']],prog:[[M,'El manual lo lleva de EPOC con hipoxemia a FA rápida e hipotensión; si se retrasa la vía aérea termina en paro.']]},
+ cad:{t:'Cetoacidosis diabética',r:'sinus',hr:118,sys:96,dia:64,rr:34,spo2:98,etco2:22,temp:37.2,
+  ves:'Taquicardia; el EtCO₂ está bajo porque respira profundo y rápido para soltar ácido.',man:'Respiración profunda y rápida (Kussmaul), aliento afrutado, mucosas secas, desorientado.',hacer:[[C,'Líquidos primero: solución salina 1 a 1.5 litros en la primera hora.'],[C,'Mide el potasio antes de la insulina: si está bajo de 3.3, repón potasio primero.'],[C,'Insulina en infusión continua; agrega glucosa cuando baje a unos 250 mg/dl.'],[C,'Control estricto de líquidos que entran y salen, y glucosa cada hora.']],prog:[[M,'En la guía del facilitador el error clave es iniciar insulina sin reponer potasio: el ritmo cambia y el paciente cae en AESP.']]},
+ opio:{t:'Sobredosis de opioides',r:'sinus',hr:56,sys:80,dia:42,rr:5,spo2:80,etco2:62,temp:35.8,
+  ves:'Bradicardia, SpO₂ muy baja y CO₂ alto: casi no respira.',man:'No despierta, pupilas puntiformes (miosis) y respiraciones muy lentas.',hacer:[[C,'Ventila con bolsa-mascarilla antes que nada: el problema es que no respira.'],[C,'Naloxona IV, IM o intranasal; repite cada 2 a 3 minutos si no responde.'],[C,'Si no tiene pulso: RCP; la naloxona no sustituye la reanimación.'],[C,'Vigila: la naloxona dura menos que muchos opioides y el paciente puede volver a dormirse.']],prog:[[M,'El caso del manual sigue con una convulsión y la necesidad de asegurar la vía aérea.'],[V,'Las pupilas de HAL se pueden poner en miosis desde el panel Cefálico.']]},
+ tep:{t:'Tromboembolia pulmonar masiva',r:'sinus',hr:128,sys:90,dia:62,rr:30,spo2:90,etco2:24,temp:37.0,
+  ves:'Taquicardia sinusal; el EtCO₂ es bajo aunque respira rápido, porque parte del pulmón no recibe sangre.',man:'Falta de aire de inicio brusco y dolor de pecho al respirar; días en cama después de una cirugía.',hacer:[[C,'Oxígeno y monitor; ultrasonido junto a la cama si está inestable.'],[C,'Hipotensión: norepinefrina con poco líquido (el ventrículo derecho se sobrecarga).'],[C,'TEP masiva con hipotensión: trombólisis con alteplasa si no hay contraindicación; si la hay, embolectomía.'],[C,'Estable: anticoagulación con heparina y angiotomografía.']],prog:[[M,'En el manual, mover al paciente inestable a tomografía o usar dopamina lleva al paro.']]},
+ neumo:{t:'Sepsis por neumonía',r:'sinus',hr:122,sys:90,dia:56,rr:34,spo2:87,etco2:30,temp:38.4,
+  ves:'Taquicardia sinusal y SpO₂ baja a pesar del oxígeno.',man:'Tos con flemas, fiebre y crepitantes en una base; respira muy rápido.',hacer:[[C,'Oxígeno; si no mejora o se agota, intubación.'],[C,'Hemocultivos y antibiótico de amplio espectro en la primera hora.'],[C,'Líquidos y norepinefrina si la presión no se sostiene.'],[C,'Después de intubar la presión suele caer: vigílala y tenla preparada.']],prog:[[M,'El manual sigue con hipotensión después de intubar; si no se trata, el paciente pasa a TV sin pulso.']]},
+ sepsisg:{t:'Sepsis grave con dificultad respiratoria',r:'sinus',hr:124,sys:76,dia:34,rr:40,spo2:93,etco2:28,temp:37.9,
+  ves:'Taquicardia, presión muy baja y frecuencia respiratoria muy alta.',man:'Agitado, confundido, no tolera la mascarilla. Familiar al lado preguntando qué pasa.',hacer:[[C,'Pide ayuda (equipo de respuesta rápida) y comunica con ISBARR.'],[C,'Antibiótico, líquidos y norepinefrina; considera transfusión si la hemoglobina está muy baja.'],[C,'Si se agota o pierde la conciencia: intubación con sedación adecuada.'],[C,'Explica el plan al familiar y obtén consentimiento cuando se pueda.']],prog:[[M,'El caso del manual incluye a un familiar en la escena y un paro con FV que pasa a AESP.']]},
+ tsv:{t:'Taquicardia supraventricular',r:'svt',hr:182,sys:132,dia:84,rr:22,spo2:98,etco2:36,temp:36.8,
+  ves:'QRS estrechos, regulares y muy rápidos; no se distinguen ondas P.',man:'Palpitaciones de inicio súbito; está despierto y con buena presión.',hacer:[[C,'Estable: maniobras vagales (Valsalva modificada).'],[C,'Si no cede: adenosina 6 mg IV rápida con bolo de solución; luego 12 mg.'],[C,'Si se vuelve inestable: cardioversión sincronizada.'],[C,'Ten el carro de paro cerca: la adenosina provoca una pausa breve que asusta.']],prog:[[M,'En el manual el paciente se vuelve inestable tras la adenosina y necesita cardioversión; si sale mal, cae en FV.']]}
 };
 const RHNAME={sinus:'Ritmo sinusal',vt:'Taquicardia ventricular',vf:'Fibrilación ventricular',asys:'Asistolia',af:'Fibrilación auricular',svt:'Taquicardia supraventricular'};
 
@@ -733,13 +753,13 @@ function tickMon(now){if(view!=='mon'||!MW){lastT=null;return;}
 function setCaso(k){casoId=k;sim=null;mstate={...CASOS[k]};if(mode==='casos')renderCaso();renderList();if(view==='mon')drawNums();caso3D();}
 function caso3D(){const b=$('c-ver');if(b&&mode==='casos')b.textContent=view==='man'?'Ver el monitor':'Ver el caso en el maniquí 3D';if(mode==='casos'&&view==='man'&&window.onCase3D)onCase3D(casoId);}
 function renderCaso(){const c=CASOS[casoId];card.classList.add('navmin');
-  card.innerHTML=`${casoNav()}<div class="eyebrow">Casos · monitor animado</div><h1>${c.t}</h1><div class="node">${SIM[casoId]&&SIM[casoId].reloj?'Megacódigo con reloj':RHNAME[c.r]}</div>
+  card.innerHTML=`${casoNav()}<div class="eyebrow">Casos · monitor animado</div><h1>${c.t}</h1><div class="node">${SIM[casoId]&&SIM[casoId].reloj===1?'Megacódigo con reloj':RHNAME[c.r]}</div>
    <div class="vit"><div><span>FC</span><b>${c.hr||'---'}</b></div><div><span>PA</span><b>${c.sys?c.sys+'/'+c.dia:'---'}</b></div><div><span>SpO₂</span><b>${c.spo2||'---'}</b></div><div><span>FR</span><b>${c.rr}</b></div><div><span>EtCO₂</span><b>${c.etco2}</b></div><div><span>Temp</span><b>${c.temp.toFixed(1)}</b></div></div>
    <div class="row" style="margin-top:12px"><button class="btn" id="c-ver">${view==='man'?'Ver el monitor':'Ver el caso en el maniquí 3D'}</button>${shareBtn('caso',casoId)}</div>
    <h3>En el monitor</h3><p>${c.ves}</p><h3>En el maniquí</h3><p>${c.man}</p>
    ${SIM[casoId]?`<div class="analog" style="margin-top:14px"><b>Ponte a prueba:</b> resuelve este caso tomando decisiones; HAL mejora o empeora según lo que elijas.<div class="row" style="margin-top:8px"><button class="btn primary" id="sim-go">Resolver el caso</button></div></div>`:''}
    ${sec('Qué hace el equipo',li(c.hacer))}${sec('Cómo se programa',li(c.prog))}
-   <p class="legend">Valores de ejemplo para estudiar, no son paletas de fábrica. <span class="src v">V</span>visto en los videos · <span class="src c">C</span>complemento clínico general</p>`;}
+   <p class="legend">Valores de ejemplo para estudiar, no son paletas de fábrica. <span class="src v">V</span>visto en los videos · <span class="src m">M</span>manuales de Gaumard, explicados con otras palabras · <span class="src c">C</span>complemento clínico general</p>`;}
 
 // ---------- examen
 const MODES={zona:{t:'Ubica en el maniquí',d:'Te digo una habilidad o una situación y tocas el lugar del cuerpo donde se hace. No hay puntos: toca directo sobre HAL.'},
@@ -1147,6 +1167,8 @@ MODOS.forEach(x=>$('tab-'+x).onclick=()=>setMode(x));
 const _setCaso=setCaso;setCaso=k=>{_setCaso(k);tag.textContent='Monitor · '+CASOS[k].t;if(view==='mon')clearMon();};
 
 // ---------- casos con decisiones: el alumno elige qué hacer y HAL mejora o empeora
+// signos vitales de un paso: ritmo, FC, sistólica, diastólica, FR, SpO₂, EtCO₂, temperatura
+const vv=(r,hr,sys,dia,rr,spo2,etco2,temp)=>({r,hr,sys,dia,rr,spo2,etco2,temp});
 const SIM={
  mega2:{reloj:1,intro:'Megacódigo con reloj. Te llaman a la cama 12: un hombre de 58 años en hemodiálisis está sin respuesta. El monitor ya está puesto.',ini:'a',n:{
   a:{v:{r:'sinus',hr:40,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.4},a3d:'pulsos',txt:'No responde, no respira y no palpas pulso carotídeo. El monitor muestra complejos anchos y lentos.',
@@ -1313,7 +1335,200 @@ const SIM={
     {t:'Hidrocortisona y esperar a que suba sola',ir:'b2',ok:0,fb:'El esteroide se considera si no responde a vasopresores, no en lugar de ellos.'}]},
   b2:{v:{r:'sinus',hr:112,sys:86,dia:50,rr:28,spo2:90,etco2:32,temp:38.6},txt:'Ahora tiene crepitantes en las bases y la SpO₂ bajó a 90 %.',
    ops:[{t:'Iniciar norepinefrina',ir:'c',ok:1,fb:'Bien.'},{t:'Otro bolo de cristaloide',ir:'b2',ok:0,fb:'Ya hay datos de sobrecarga: más líquido empeora la oxigenación.'}]},
-  c:{v:{r:'sinus',hr:102,sys:108,dia:64,rr:20,spo2:95,etco2:36,temp:38.1},txt:'Con norepinefrina la PA es 108/64 y empieza a orinar.',fin:'bien',cierre:'Siguiente paso: cambiar la sonda y controlar el foco de infección.'}}}
+  c:{v:{r:'sinus',hr:102,sys:108,dia:64,rr:20,spo2:95,etco2:36,temp:38.1},txt:'Con norepinefrina la PA es 108/64 y empieza a orinar.',fin:'bien',cierre:'Siguiente paso: cambiar la sonda y controlar el foco de infección.'}}},
+ iam:{reloj:2,m:1,intro:'Hombre de 61 años con diabetes e hipertensión. Lleva una hora con dolor opresivo en el pecho que no se le quita. La ambulancia lo trae con oxígeno por puntas y una vía IV. El hospital con hemodinamia más cercano está a 50 minutos.',ini:'a',n:{
+  a:{v:vv('sinus',132,148,94,28,91,34,36.9),a3d:'ecg',txt:'Te dice que el dolor no ha cedido. Tienes el monitor puesto y aún no hay ECG de 12 derivaciones.',
+   ops:[{t:'ECG de 12 derivaciones ya, aspirina masticada y laboratorios cardíacos',ir:'b',ok:1,dt:300,fb:'Correcto: el ECG en los primeros 10 minutos decide todo lo demás, y la aspirina no se retrasa.'},
+    {t:'Morfina 4 mg IV para el dolor y esperar a que llegue el cardiólogo',ir:'b',ok:0,dt:600,fb:'Quitar el dolor no trata el infarto. Primero ECG y aspirina; la espera retrasa la reperfusión.'},
+    {t:'Nitroglicerina sublingual cada 5 minutos hasta 3 dosis antes del ECG',ir:'b',ok:0,dt:900,fb:'La nitroglicerina ayuda, pero no debe retrasar el ECG ni la aspirina.'},
+    {t:'Radiografía de tórax primero para descartar disección',ir:'b',ok:0,dt:900,fb:'Se piensa en disección, pero el ECG se toma primero: es rápido y cambia el plan.'}]},
+  b:{v:vv('sinus',146,116,86,26,89,32,36.9),a3d:'ecg',txt:'El ECG muestra elevación del ST de V1 a V6, DI y aVL. Ahora está confundido y la SpO₂ bajó a 89 %.',
+   ops:[{t:'Activar el código infarto y preparar trombólisis, porque la ICP queda lejos',ir:'c',ok:1,dt:300,fb:'Correcto: con la ICP a más de 2 horas de puerta a balón, la trombólisis temprana es la opción.'},
+    {t:'Esperar el resultado de la troponina para confirmar el infarto',ir:'c',ok:0,dt:900,fb:'Con elevación del ST no se espera la troponina: cada minuto es músculo perdido.'},
+    {t:'Atenolol IV para bajar la frecuencia antes de todo',ir:'c',ok:0,dt:300,fb:'Con presión que baja y signos de falla, el betabloqueador puede llevarlo al shock.'},
+    {t:'Pedir ecocardiograma formal y decidir con el resultado',ir:'c',ok:0,dt:1200,fb:'El eco ayuda, pero no debe retrasar la reperfusión.'}]},
+  c:{v:vv('sinus',152,92,78,34,84,30,36.9),a3d:'pulmones',txt:'Tose una espuma rosada. Hay crepitantes hasta la mitad de ambos pulmones y la SpO₂ es 84 % con mascarilla con reservorio.',
+   ops:[{t:'Reconocer edema pulmonar: sentarlo, aspirar y preparar la vía aérea avanzada',ir:'d',ok:1,dt:180,fb:'Correcto: es edema pulmonar por un corazón que falla. Hay que proteger la oxigenación.'},
+    {t:'Bolo de 1 litro de solución salina por la presión que va bajando',ir:'d',ok:0,dt:180,fb:'Con los pulmones llenos de líquido, más volumen empeora la oxigenación.'},
+    {t:'Seguir igual y repetir los signos vitales en 15 minutos',ir:'d',ok:0,dt:900,fb:'La espuma rosada y la SpO₂ que cae son signos de alarma: no se puede esperar.'},
+    {t:'Más nitroglicerina para bajar la precarga',ir:'d',ok:0,dt:180,fb:'Con la sistólica en 92, otra dosis de nitroglicerina puede provocar hipotensión grave.'}]},
+  d:{v:vv('vf',0,0,0,0,0,10,36.9),a3d:'desfib',txt:'De repente deja de responder. El monitor muestra fibrilación ventricular.',
+   ops:[{t:'Código azul, RCP y descarga lo antes posible',ir:'e',ok:1,dt:60,shock:1,fb:'Correcto: en FV cada minuto sin descarga baja la supervivencia.'},
+    {t:'Intubar primero para asegurar la vía aérea',ir:'e',ok:0,dt:180,fb:'En la FV la descarga y las compresiones van antes que el tubo.'},
+    {t:'Amiodarona 300 mg IV y luego la descarga',ir:'e',ok:0,dt:120,fb:'La amiodarona va después de la tercera descarga, no antes de la primera.'},
+    {t:'Cardioversión sincronizada a 100 J',ir:'e',ok:0,dt:90,shock:1,fb:'En la FV no hay QRS para sincronizar: se desfibrila sin sincronizar.'}]},
+  e:{v:vv('sinus',122,128,88,14,96,38,36.9),a3d:'ventilador',txt:'Tras la descarga y 2 minutos de RCP vuelve el pulso. Ya tiene tubo y se ventila con bolsa.',fin:'bien',cierre:'Repaso: ECG y aspirina primero, reperfusión rápida, reconocer el edema pulmonar y desfibrilar la FV sin demora. Sigue ventilación mecánica, gasometría, radiografía y traslado a hemodinamia.'}}},
+ sepsis_pie:{reloj:2,m:1,intro:'Mujer de 66 años con diabetes. Tiene una úlcera en el pie izquierdo desde hace semanas y hoy llegó con fiebre y escalofríos. Tiene una vía IV con solución a 100 ml/h.',ini:'a',n:{
+  a:{v:vv('sinus',122,88,50,24,97,31,38.1),a3d:'pulsos',txt:'PA 88/50, FC 122. La úlcera huele mal y la piel alrededor está roja y caliente.',
+   ops:[{t:'Hemocultivos, lactato y antibiótico de amplio espectro, y abrir los líquidos en bolo',ir:'b',ok:1,dt:600,fb:'Correcto: cultivos, antibiótico en la primera hora y líquidos por la hipotensión.'},
+    {t:'Curar la herida y esperar los cultivos para elegir el antibiótico',ir:'b',ok:0,dt:1800,fb:'En la sepsis no se espera el cultivo: el antibiótico empírico va en la primera hora.'},
+    {t:'Paracetamol para la fiebre y revalorar en una hora',ir:'b',ok:0,dt:1800,fb:'La fiebre no es el problema: la presión baja indica sepsis que necesita tratamiento ya.'},
+    {t:'Furosemida porque podría tener falla cardíaca',ir:'b',ok:0,dt:600,fb:'Está hipotensa y deshidratada por la sepsis: el diurético la empeora.'}]},
+  b:{v:vv('sinus',128,80,46,22,96,30,38.0),a3d:'iv',txt:'Después de 2 litros la presión es 80/46 y el lactato salió en 4.6 mmol/l.',
+   ops:[{t:'Norepinefrina para una presión media de 65 o más y pedir valoración de cirugía',ir:'c',ok:1,dt:600,fb:'Correcto: es shock séptico. Vasopresor y control del foco infeccioso.'},
+    {t:'Otro bolo de 2 litros y esperar a que suba sola',ir:'c',ok:0,dt:1200,fb:'Si la presión no responde a líquidos, insistir solo retrasa el vasopresor.'},
+    {t:'Dar tranquilidad a la paciente y revisar signos en 30 minutos',ir:'x',ok:0,dt:1800,fb:'No reconocer el shock séptico lleva al paro.'},
+    {t:'Bicarbonato para corregir el lactato alto',ir:'c',ok:0,dt:300,fb:'El lactato baja al mejorar la perfusión; el bicarbonato no trata la causa.'}]},
+  x:{v:vv('vf',0,0,0,0,0,9,38.0),a3d:'desfib',txt:'Se pone pálida y deja de responder. El monitor muestra FV.',
+   ops:[{t:'Código azul, RCP y desfibrilación inmediata',ir:'c',ok:1,dt:180,shock:1,fb:'Correcto. Pero el paro se pudo evitar tratando el shock antes.'},
+    {t:'Dar norepinefrina en bolo y revisar el pulso',ir:'y',ok:0,dt:120,fb:'Sin pulso hay que comprimir y desfibrilar.'},
+    {t:'Revisar el pulso radial durante un minuto',ir:'y',ok:0,dt:60,fb:'En el paro el pulso se revisa en la carótida y en menos de 10 segundos.'},
+    {t:'Pedir un ECG de 12 derivaciones para confirmar',ir:'y',ok:0,dt:180,fb:'La FV se ve en el monitor: no se pierde tiempo con el ECG.'}]},
+  y:{v:vv('vf',0,0,0,0,0,8,37.9),txt:'La FV persiste.',fin:'mal',cierre:'En la sepsis hay que reconocer el shock temprano: antibiótico en la primera hora, líquidos y vasopresor si no responde. En el paro, RCP y descarga sin demora.'},
+  c:{v:vv('sinus',112,96,58,20,96,34,37.8),a3d:'farmacos',txt:'Con norepinefrina la PA es 96/58. Cirugía la valorará para limpiar la herida.',fin:'bien',cierre:'Repaso: cultivos y antibiótico en la primera hora, líquidos, norepinefrina si no responde y control del foco. Sigue el traslado a terapia intensiva.'}}},
+ fa_rvr:{m:1,intro:'Mujer de 54 años con palpitaciones desde hace 4 horas. Está despierta y conversa. Ya tiene monitor y una vía IV.',ini:'a',n:{
+  a:{v:vv('af',146,132,84,20,97,36,36.8),txt:'El ritmo es irregular, sin ondas P, a unos 145. PA 132/84; no tiene dolor de pecho ni confusión.',
+   ops:[{t:'Está estable: diltiazem IV para controlar la frecuencia',ir:'b',ok:1,fb:'Correcto: en la FA rápida estable se controla primero la frecuencia.'},
+    {t:'Cardioversión eléctrica sincronizada de inmediato',ir:'a2',ok:0,fb:'No está inestable. Además, sin sedación ni preparación la cardioversión tiene riesgos.'},
+    {t:'Adenosina 6 mg IV rápida',ir:'a',ok:0,fb:'La adenosina no quita la FA; solo la frena unos segundos.'},
+    {t:'Desfibrilación a 200 J sin sincronizar',ir:'a2',ok:0,fb:'Con pulso nunca se desfibrila sin sincronizar: puede provocar FV.'}]},
+  a2:{v:vv('vf',0,0,0,0,0,10,36.8),txt:'La descarga cae en un mal momento del ciclo y el ritmo pasa a FV.',
+   ops:[{t:'Código azul, RCP y desfibrilación',ir:'a3',ok:1,fb:'Correcto: ahora sí es un paro con ritmo desfibrilable.'},
+    {t:'Repetir la cardioversión sincronizada',ir:'a3',ok:0,fb:'En la FV no hay QRS para sincronizar: se desfibrila.'}]},
+  a3:{v:vv('sinus',98,104,72,12,96,34,36.8),txt:'Recupera pulso después de 2 ciclos.',fin:'mal',cierre:'La FA rápida estable se trata con fármacos. La cardioversión se reserva para la inestable, siempre sincronizada y con sedación.'},
+  b:{v:vv('af',122,118,78,18,97,36,36.8),txt:'Con la primera dosis la frecuencia bajó a 122; sigue irregular.',
+   ops:[{t:'Repetir el diltiazem y valorar una infusión, explicándole lo que se hace',ir:'c',ok:1,fb:'Correcto: si la primera dosis no basta se repite y se deja infusión.'},
+    {t:'Pasar a cardioversión eléctrica porque no se quitó',ir:'a2',ok:0,fb:'La meta es controlar la frecuencia, no quitar la FA a fuerza. La paciente está estable.'},
+    {t:'Dar alta con cita en una semana',ir:'b',ok:0,fb:'Todavía está a más de 110: hay que controlarla y vigilarla antes.'},
+    {t:'Atropina para ordenar el ritmo',ir:'b',ok:0,fb:'La atropina acelera el corazón: es lo contrario a lo que se busca.'}]},
+  c:{v:vv('af',94,124,78,16,97,36,36.8),txt:'FC 94, irregular. Se siente mejor.',fin:'bien',cierre:'Repaso: estable → controlar la frecuencia; inestable → cardioversión sincronizada. Calcula el riesgo de embolia (CHA₂DS₂-VASc) y valora anticoagulación con cardiología.'}}},
+ epoc:{reloj:2,m:1,intro:'Hombre de 71 años con EPOC, fumador. Tres días con más tos y flema verde; hoy casi no puede hablar. Tiene oxígeno por puntas a 4 litros.',ini:'a',n:{
+  a:{v:vv('sinus',124,110,58,30,86,56,37.6),a3d:'pulmones',txt:'Sibilancias, espiración muy larga y usa los músculos del cuello. SpO₂ 86 %.',
+   ops:[{t:'Broncodilatadores, esteroide y antibiótico, con oxígeno para una SpO₂ de 88–92 %',ir:'b',ok:1,dt:600,fb:'Correcto: en la EPOC la meta de oxígeno es más baja para no subir el CO₂.'},
+    {t:'Oxígeno a 15 litros para llevarlo a 100 %',ir:'b2',ok:0,dt:600,fb:'Demasiado oxígeno en la EPOC puede subir el CO₂ y dormirlo.'},
+    {t:'Furosemida IV por si es falla cardíaca',ir:'b',ok:0,dt:600,fb:'El cuadro es una exacerbación con infección: el diurético no ayuda y lo seca.'},
+    {t:'Sedarlo con midazolam para que respire más tranquilo',ir:'b2',ok:0,dt:600,fb:'Sedar a un paciente con CO₂ alto puede pararle la respiración.'}]},
+  b2:{v:vv('sinus',118,104,56,14,94,72,37.6),a3d:'ojos',txt:'Ahora está somnoliento y respira más lento. El CO₂ sube a 72.',
+   ops:[{t:'Ventilación no invasiva (BiPAP) y bajar el oxígeno a la meta',ir:'b',ok:1,dt:300,fb:'Bien corregido: la BiPAP ayuda a sacar el CO₂.'},
+    {t:'Dejarlo dormir: por fin descansa',ir:'x',ok:0,dt:900,fb:'La somnolencia es por CO₂ alto, no descanso. Es un signo de alarma.'}]},
+  b:{v:vv('af',150,98,50,26,89,58,37.6),a3d:'ventilador',txt:'Con BiPAP sigue en 89 % y el monitor ahora muestra fibrilación auricular a 150. PA 98/50.',
+   ops:[{t:'La BiPAP falla: plan de intubación, consentimiento y secuencia rápida',ir:'c',ok:1,dt:600,fb:'Correcto: si la BiPAP no basta y se agrava, hay que asegurar la vía aérea.'},
+    {t:'Seguir con la BiPAP igual y revalorar en una hora',ir:'x',ok:0,dt:1800,fb:'Mantener una BiPAP que no funciona retrasa la intubación y lleva al paro.'},
+    {t:'Cardioversión de la FA antes de cualquier otra cosa',ir:'b',ok:0,dt:300,fb:'La FA aquí es por la hipoxia y el estrés: primero se corrige la respiración.'},
+    {t:'Quitar la mascarilla para que pueda hablar',ir:'x',ok:0,dt:600,fb:'Retirar el soporte respiratorio en este momento lo desatura más.'}]},
+  x:{v:vv('sinus',58,0,0,0,70,14,37.6),a3d:'rcp',txt:'Deja de responder. Hay complejos en el monitor, pero no hay pulso: AESP.',
+   ops:[{t:'Código azul, RCP, epinefrina y buscar causas (hipoxia, neumotórax)',ir:'c',ok:1,dt:240,fb:'Correcto: AESP = RCP, epinefrina y tratar la causa. Aquí, la hipoxia.'},
+    {t:'Desfibrilar a 200 J',ir:'y',ok:0,dt:60,shock:1,fb:'La AESP no se desfibrila.'},
+    {t:'Atropina 1 mg por la frecuencia baja',ir:'y',ok:0,dt:60,fb:'Sin pulso es un paro, no una bradicardia.'},
+    {t:'Subir la BiPAP al máximo',ir:'y',ok:0,dt:60,fb:'Sin pulso hay que comprimir y ventilar con tubo o bolsa.'}]},
+  y:{v:vv('asys',0,0,0,0,0,6,37.5),txt:'Pasa a asistolia.',fin:'mal',cierre:'En la EPOC: oxígeno con meta 88–92 %, broncodilatadores y BiPAP; si falla, intubar a tiempo. La AESP se trata con RCP, epinefrina y la causa.'},
+  c:{v:vv('sinus',112,104,56,16,93,46,37.5),a3d:'ventilador',txt:'Intubado y conectado al ventilador, con espiración larga para que salga el aire.',fin:'bien',cierre:'Repaso: meta de SpO₂ 88–92 %, broncodilatadores, esteroide, antibiótico y BiPAP; intubar cuando falla. En el ventilador, dale tiempo de espiración para evitar el atrapamiento de aire.'}}},
+ cad:{reloj:2,m:1,intro:'Joven de 23 años con diabetes tipo 1. Lleva dos días vomitando y sin ponerse insulina. Llega confundido y respirando rápido.',ini:'a',n:{
+  a:{v:vv('sinus',118,96,64,34,98,22,37.2),a3d:'labs',txt:'Glucosa 520 mg/dl, pH 7.08, bicarbonato 8 y cetonas positivas. Potasio 3.1 mEq/l.',
+   ops:[{t:'Solución salina en bolo y reponer potasio antes de iniciar la insulina',ir:'b',ok:1,dt:900,fb:'Correcto: con potasio menor de 3.3 la insulina lo baja aún más y puede provocar arritmias.'},
+    {t:'Insulina en bolo y en infusión de inmediato para bajar la glucosa',ir:'x',ok:0,dt:600,fb:'Con el potasio en 3.1, la insulina lo mete a la célula y lo baja peligrosamente.'},
+    {t:'Bicarbonato IV para corregir el pH',ir:'b',ok:0,dt:600,fb:'El bicarbonato no se usa con pH de 7.08; la acidosis se corrige con líquidos e insulina.'},
+    {t:'Líquidos con glucosa al 5 % para hidratarlo',ir:'b',ok:0,dt:600,fb:'Con glucosa de 520 se hidrata con salina; la glucosa se agrega cuando baja a unos 250.'}]},
+  x:{v:vv('sinus',46,0,0,0,90,12,37.2),a3d:'rcp',txt:'Las ondas T se aplanan, aparecen extrasístoles y deja de responder. Hay complejos lentos, pero no pulso: AESP.',
+   ops:[{t:'Código azul, RCP, epinefrina, detener la insulina y dar potasio',ir:'x2',ok:1,dt:300,fb:'Correcto: tratar la causa (hipopotasemia) es clave en la AESP.'},
+    {t:'Desfibrilar a 200 J',ir:'x3',ok:0,dt:60,shock:1,fb:'La AESP no se desfibrila.'}]},
+  x2:{v:vv('sinus',124,90,58,4,94,30,37.2),a3d:'bvm',txt:'Vuelve el pulso. Respira muy poco y lo ventilas con bolsa.',fin:'medio',cierre:'Lo rescataste, pero el paro se pudo evitar: antes de la insulina hay que medir y reponer el potasio.'},
+  x3:{v:vv('asys',0,0,0,0,0,6,37.2),txt:'Pasa a asistolia.',fin:'mal',cierre:'En la cetoacidosis: líquidos primero, potasio antes que insulina si está bajo de 3.3, y la AESP se trata con RCP, epinefrina y la causa.'},
+  b:{v:vv('sinus',112,102,70,30,98,24,37.2),a3d:'iv',txt:'Después de 2 litros y potasio, el nuevo potasio es 3.8. Sigue confundido; quiere levantarse al baño.',
+   ops:[{t:'Iniciar la infusión de insulina, cuidar caídas y orientarlo',ir:'c',ok:1,dt:900,fb:'Correcto: con potasio mayor de 3.3 ya se puede dar insulina. La confusión aumenta el riesgo de caída.'},
+    {t:'Esperar a que el pH se normalice solo con los líquidos',ir:'c2',ok:0,dt:1800,fb:'Los líquidos ayudan, pero la cetosis solo se apaga con insulina.'},
+    {t:'Dejarlo caminar solo al baño',ir:'c2',ok:0,dt:900,fb:'Confundido y deshidratado: riesgo alto de caída. Ofrécele un orinal.'},
+    {t:'Insulina en bolo de 20 unidades subcutáneas',ir:'c2',ok:0,dt:900,fb:'En la cetoacidosis grave se usa infusión IV, que se puede ajustar.'}]},
+  c2:{v:vv('sinus',116,98,66,32,97,22,37.2),txt:'No mejora.',
+   ops:[{t:'Iniciar insulina en infusión IV y vigilar el potasio cada hora',ir:'c',ok:1,dt:600,fb:'Bien corregido.'}]},
+  c:{v:vv('sinus',104,108,72,24,98,28,37.0),a3d:'sonda',txt:'Va mejorando: glucosa 310, respira menos profundo. Se lleva control estricto de líquidos.',fin:'bien',cierre:'Repaso: líquidos, potasio antes de la insulina si está bajo de 3.3, insulina en infusión, glucosa cuando baje a unos 250 y potasio cada hora. Consulta con endocrinología y terapia intensiva.'}}},
+ opio:{reloj:2,m:1,intro:'Lo encontraron en el baño de un parque, sin despertar. Hay una jeringa cerca. Lo traen a urgencias.',ini:'a',n:{
+  a:{v:vv('sinus',56,80,42,5,80,62,35.8),a3d:'ojos',txt:'Respira 5 veces por minuto, pupilas puntiformes, SpO₂ 80 %.',
+   ops:[{t:'Ventilar con bolsa-mascarilla y dar naloxona',ir:'b',ok:1,dt:120,fb:'Correcto: primero oxígeno y ventilación; la naloxona revierte el opioide.'},
+    {t:'Naloxona y esperar a que despierte sin ventilarlo',ir:'b2',ok:0,dt:180,fb:'La naloxona tarda unos minutos; mientras, el cerebro se queda sin oxígeno. Ventila.'},
+    {t:'Intubar de inmediato sin dar naloxona',ir:'b',ok:0,dt:300,fb:'Puede necesitar tubo, pero la naloxona a veces lo evita. Ventila y dala.'},
+    {t:'Flumazenil por si también tomó benzodiacepinas',ir:'b2',ok:0,dt:180,fb:'El flumazenil puede provocar convulsiones y no revierte opioides.'}]},
+  b2:{v:vv('sinus',40,70,38,3,72,70,35.7),a3d:'bvm',txt:'La SpO₂ bajó a 72 % y la frecuencia cardíaca a 40.',
+   ops:[{t:'Ventilar con bolsa-mascarilla y repetir la naloxona',ir:'b',ok:1,dt:120,fb:'Bien corregido: la ventilación es lo primero.'}]},
+  b:{v:vv('sinus',64,86,44,8,94,46,35.8),a3d:'bvm',txt:'Murmura algo y respira algo mejor. A los pocos minutos vuelve a quedarse dormido y empieza a convulsionar.',
+   ops:[{t:'Proteger la cabeza, oxígeno, benzodiacepina y preparar la vía aérea al terminar la crisis',ir:'c',ok:1,dt:300,fb:'Correcto: proteger y oxigenar durante la crisis; luego asegurar la vía aérea.'},
+    {t:'Sujetarlo con fuerza y meterle algo en la boca',ir:'c',ok:0,dt:300,fb:'Nunca se mete nada en la boca ni se sujeta con fuerza durante una convulsión.'},
+    {t:'Otra naloxona y esperar sin más',ir:'c',ok:0,dt:300,fb:'La naloxona no detiene la convulsión; hay que tratarla y proteger la vía aérea.'},
+    {t:'Darle de alta cuando despierte',ir:'c',ok:0,dt:300,fb:'La naloxona dura menos que muchos opioides: necesita vigilancia.'}]},
+  c:{v:vv('sinus',88,104,62,14,97,38,36.0),a3d:'ventilador',txt:'Intubado y conectado al ventilador. Se revisan el perfil toxicológico y los laboratorios.',fin:'bien',cierre:'Repaso: en la sobredosis de opioides, ventilar primero y dar naloxona; repetir si recae y vigilar convulsiones. Sigue terapia intensiva.'}}},
+ tep:{reloj:2,m:1,intro:'Mujer de 58 años operada de la cadera hace 5 días. De pronto le falta el aire y le duele el pecho al respirar.',ini:'a',n:{
+  a:{v:vv('sinus',128,90,62,30,90,24,37.0),a3d:'spo2',txt:'SpO₂ 90 % al aire. La pantorrilla derecha está hinchada.',
+   ops:[{t:'Oxígeno, ECG, laboratorios y llamar al equipo de respuesta rápida',ir:'b',ok:1,dt:600,fb:'Correcto: estabilizar y pedir ayuda mientras se confirma.'},
+    {t:'Ansiolítico: probablemente es una crisis de ansiedad',ir:'x',ok:0,dt:1200,fb:'Disnea súbita después de una cirugía es TEP hasta demostrar lo contrario.'},
+    {t:'Nebulización con salbutamol',ir:'b',ok:0,dt:600,fb:'No hay broncoespasmo: el problema es el flujo de sangre al pulmón.'},
+    {t:'Furosemida por posible edema pulmonar',ir:'x',ok:0,dt:900,fb:'Con presión límite, el diurético la puede hundir.'}]},
+  b:{v:vv('sinus',138,76,44,30,86,22,37.0),a3d:'pulsos',txt:'La PA cae a 76/44. El ultrasonido junto a la cama muestra un ventrículo derecho muy dilatado.',
+   ops:[{t:'Norepinefrina y trombólisis con alteplasa, sin moverla de la unidad',ir:'c',ok:1,dt:900,fb:'Correcto: TEP masiva con hipotensión = trombólisis si no hay contraindicación.'},
+    {t:'Llevarla a tomografía para confirmar antes de tratar',ir:'x',ok:0,dt:1200,fb:'Trasladar a una paciente inestable a tomografía es peligroso; el ultrasonido basta para decidir.'},
+    {t:'Dos litros de solución rápida para subir la presión',ir:'x',ok:0,dt:900,fb:'Mucho líquido sobrecarga el ventrículo derecho y empeora la falla.'},
+    {t:'Solo heparina y revalorar en 6 horas',ir:'x',ok:0,dt:1800,fb:'La heparina evita nuevos coágulos, pero no disuelve el que está causando el shock.'}]},
+  x:{v:vv('sinus',60,0,0,0,70,8,37.0),a3d:'rcp',txt:'Murmura que se siente mareada y queda inconsciente. Hay ritmo en el monitor, pero no pulso: AESP.',
+   ops:[{t:'Código azul, RCP, epinefrina y trombólisis durante la reanimación',ir:'x2',ok:1,dt:300,fb:'Correcto: en paro por TEP probable se puede trombolizar durante la RCP.'},
+    {t:'Desfibrilar a 200 J',ir:'x3',ok:0,dt:60,shock:1,fb:'La AESP no se desfibrila.'}]},
+  x2:{v:vv('sinus',112,92,60,0,90,30,37.0),a3d:'ventilador',txt:'Recupera pulso tras la trombólisis. Está intubada.',fin:'medio',cierre:'Se salvó, pero el paro se pudo evitar tratando la TEP masiva antes: oxígeno, norepinefrina y trombólisis sin mover a la paciente inestable.'},
+  x3:{v:vv('asys',0,0,0,0,0,5,37.0),txt:'Pasa a asistolia.',fin:'mal',cierre:'En la TEP masiva: oxígeno, norepinefrina, poco líquido y trombólisis. En la AESP, RCP, epinefrina y tratar la causa.'},
+  c:{v:vv('sinus',104,98,68,22,93,30,37.0),a3d:'farmacos',txt:'A los 30 minutos de la alteplasa la PA es 98/68 y la SpO₂ 93 %.',fin:'bien',cierre:'Repaso: disnea súbita tras cirugía → pensar en TEP. Con hipotensión: norepinefrina, poco líquido y trombólisis; si está contraindicada, embolectomía. Sigue anticoagulación.'}}},
+ neumo:{reloj:2,m:1,intro:'Hombre de 74 años con tos, fiebre y flemas desde hace 4 días. Hoy está muy cansado. Tiene puntas nasales a 2 litros.',ini:'a',n:{
+  a:{v:vv('sinus',122,90,56,34,87,30,38.4),a3d:'pulmones',txt:'Crepitantes en la base derecha, SpO₂ 87 %, respira 34 veces por minuto y ya casi no puede hablar.',
+   ops:[{t:'Mascarilla con reservorio y, si no mejora, intubación con secuencia rápida',ir:'b',ok:1,dt:600,fb:'Correcto: está agotándose. Hay que oxigenar y asegurar la vía aérea.'},
+    {t:'Subir las puntas a 3 litros y revalorar en una hora',ir:'b2',ok:0,dt:1800,fb:'Con 34 respiraciones y SpO₂ de 87 % no hay tiempo para esperar.'},
+    {t:'Sedarlo para bajar la frecuencia respiratoria',ir:'b2',ok:0,dt:600,fb:'Sedar sin asegurar la vía aérea puede pararle la respiración.'},
+    {t:'Nebulizar con salbutamol y esperar',ir:'b2',ok:0,dt:900,fb:'No hay broncoespasmo: el pulmón está lleno de pus.'}]},
+  b2:{v:vv('sinus',130,86,52,38,82,34,38.4),txt:'La SpO₂ cae a 82 %.',
+   ops:[{t:'Intubar con secuencia rápida',ir:'b',ok:1,dt:600,fb:'Bien corregido.'}]},
+  b:{v:vv('sinus',130,86,48,16,90,38,38.4),a3d:'ventilador',txt:'Ya está intubado y en el ventilador. La presión baja a 86/48.',
+   ops:[{t:'Antibiótico, segunda vía y bolo de cristaloide; norepinefrina si no responde',ir:'c',ok:1,dt:900,fb:'Correcto: tras intubar la presión cae; hay que tratar la sepsis y sostener la presión.'},
+    {t:'Esperar: la presión baja es por los sedantes y se compondrá sola',ir:'x',ok:0,dt:1800,fb:'Los sedantes contribuyen, pero ignorar la hipotensión en la sepsis lleva al paro.'},
+    {t:'Esperar los hemocultivos antes del antibiótico',ir:'x',ok:0,dt:1800,fb:'El antibiótico va en la primera hora; los cultivos se toman antes, pero no se espera el resultado.'},
+    {t:'Furosemida por los crepitantes',ir:'x',ok:0,dt:900,fb:'Los crepitantes son por neumonía, no por sobrecarga, y la presión ya está baja.'}]},
+  x:{v:vv('vt',176,0,0,16,88,10,38.4),a3d:'desfib',txt:'La presión cae a 60/30 y el monitor pasa a TV. No se palpa pulso.',
+   ops:[{t:'Código azul, RCP y desfibrilación',ir:'x2',ok:1,dt:180,shock:1,fb:'Correcto: la TV sin pulso se trata igual que la FV.'},
+    {t:'Cardioversión sincronizada a 100 J',ir:'x3',ok:0,dt:120,shock:1,fb:'Sin pulso no se sincroniza: se desfibrila.'}]},
+  x2:{v:vv('sinus',124,90,50,16,92,38,38.4),txt:'Vuelve el pulso con norepinefrina.',fin:'medio',cierre:'Se recuperó, pero la hipotensión tras intubar se debió tratar antes: antibiótico, líquidos y norepinefrina.'},
+  x3:{v:vv('vt',180,0,0,16,86,8,38.4),txt:'La TV sin pulso persiste.',fin:'mal',cierre:'La TV sin pulso se desfibrila sin sincronizar. En la sepsis, trata la hipotensión antes de que llegue el paro.'},
+  c:{v:vv('sinus',118,94,56,16,93,38,38.3),a3d:'farmacos',txt:'Con antibiótico, líquidos y norepinefrina la PA es 94/56.',fin:'bien',cierre:'Repaso: oxigenar e intubar a tiempo; después de intubar, vigila la presión. En la sepsis: antibiótico en la primera hora, líquidos y norepinefrina.'}}},
+ sepsisg:{reloj:2,m:1,intro:'Hombre de 69 años internado por una infección de vías urinarias. Te llaman porque está agitado y respira muy rápido. Su esposa está con él.',ini:'a',n:{
+  a:{v:vv('sinus',124,76,34,40,93,28,37.9),a3d:'cianosis',txt:'PA 76/34, respira 40 veces por minuto y no reconoce dónde está.',
+   ops:[{t:'Llamar al equipo de respuesta rápida, comunicar con ISBARR y poner mascarilla con reservorio',ir:'b',ok:1,dt:300,fb:'Correcto: pedir ayuda pronto y pasar la información ordenada salva tiempo.'},
+    {t:'Pedir a la esposa que lo calme y volver en una hora',ir:'x',ok:0,dt:1800,fb:'La agitación aquí es por hipoxia e hipoperfusión: es un signo de alarma.'},
+    {t:'Haloperidol para la agitación',ir:'x',ok:0,dt:600,fb:'Sedar sin tratar la causa esconde el deterioro y puede deprimir la respiración.'},
+    {t:'Atarlo a la cama para que no se quite el oxígeno',ir:'x',ok:0,dt:600,fb:'La sujeción no trata la causa y aumenta la agitación.'}]},
+  b:{v:vv('sinus',128,74,34,44,90,30,37.9),a3d:'bvm',txt:'Lactato 5.1 mmol/l. Rechaza la mascarilla y se agota; cierra los ojos.',
+   ops:[{t:'Ventilar con bolsa-mascarilla, explicar a la esposa y preparar la intubación',ir:'c',ok:1,dt:600,fb:'Correcto: está en falla respiratoria. Asegurar la vía aérea y mantener informada a la familia.'},
+    {t:'Esperar a que se calme para volver a ponerle la mascarilla',ir:'x',ok:0,dt:900,fb:'Que cierre los ojos es agotamiento, no calma.'},
+    {t:'Más líquidos y nada más',ir:'x',ok:0,dt:900,fb:'Los líquidos ayudan a la presión, pero ahora el problema urgente es la respiración.'},
+    {t:'Nebulización con salbutamol',ir:'x',ok:0,dt:600,fb:'No hay broncoespasmo: está agotado por la sepsis.'}]},
+  x:{v:vv('vf',0,0,0,0,0,10,37.9),a3d:'desfib',txt:'Taquicardia irregular a 160 y de repente FV.',
+   ops:[{t:'Código azul, RCP y desfibrilación',ir:'x2',ok:1,dt:300,shock:1,fb:'Correcto. Pero el paro se pudo evitar tratando antes.'},
+    {t:'Amiodarona IV y revisar el pulso',ir:'x3',ok:0,dt:120,fb:'Primero RCP y descarga; la amiodarona va después.'}]},
+  x2:{v:vv('sinus',58,0,0,0,80,14,37.9),a3d:'rcp',txt:'Tras dos descargas el ritmo cambia a complejos lentos sin pulso: AESP.',
+   ops:[{t:'Seguir RCP y dar epinefrina, sin más descargas',ir:'x4',ok:1,dt:240,fb:'Correcto: la AESP no se desfibrila.'},
+    {t:'Otra descarga a 200 J',ir:'x3',ok:0,dt:60,shock:1,fb:'Ahora es AESP: no se desfibrila.'}]},
+  x3:{v:vv('asys',0,0,0,0,0,5,37.8),txt:'Pasa a asistolia.',fin:'mal',cierre:'En la sepsis grave: pedir ayuda pronto, oxigenar e intubar a tiempo, antibiótico, líquidos y vasopresor. En el paro: FV → descarga; AESP → RCP y epinefrina.'},
+  x4:{v:vv('sinus',124,78,46,0,96,39,37.8),a3d:'ventilador',txt:'Recupera pulso. Se intuba y se traslada a terapia intensiva.',fin:'medio',cierre:'Se recuperó, pero el paro se pudo evitar reconociendo antes la falla respiratoria y el shock.'},
+  c:{v:vv('sinus',120,78,40,20,97,38,37.8),a3d:'ventilador',txt:'Intubado y en el ventilador. La presión sigue baja.',
+   ops:[{t:'Ajustar antibiótico, norepinefrina, sedación suficiente y considerar transfusión',ir:'d',ok:1,dt:900,fb:'Correcto: sostener la presión, cubrir la infección y que no luche contra el ventilador.'},
+    {t:'Suspender la sedación para valorar si despierta',ir:'x',ok:0,dt:600,fb:'Sin sedación lucha contra el ventilador y empeora la oxigenación.'},
+    {t:'Esperar el cultivo de orina antes de cambiar nada',ir:'x',ok:0,dt:1800,fb:'El shock no espera: hay que tratar ahora.'},
+    {t:'Diurético para quitar el líquido de los bolos',ir:'x',ok:0,dt:600,fb:'Con la presión en 78/40, el diurético la baja más.'}]},
+  d:{v:vv('sinus',108,98,58,20,97,38,37.6),a3d:'farmacos',txt:'Con norepinefrina la PA es 98/58. Se prepara una línea arterial y se habla con la esposa.',fin:'bien',cierre:'Repaso: reconoce la agitación como signo de alarma, pide ayuda con ISBARR, asegura la vía aérea y trata el shock. Mantén a la familia informada.'}}},
+ tsv:{reloj:2,m:1,intro:'Mujer de 36 años con palpitaciones súbitas mientras hacía ejercicio. Está despierta y asustada. Tiene monitor y vía IV en el antebrazo derecho.',ini:'a',n:{
+  a:{v:vv('svt',182,132,84,22,98,36,36.8),a3d:'ecg',txt:'QRS estrechos, regulares, a 182. PA 132/84, sin dolor de pecho.',
+   ops:[{t:'Maniobras vagales y ECG de 12 derivaciones',ir:'b',ok:1,dt:180,fb:'Correcto: estable → empezar por las maniobras vagales.'},
+    {t:'Cardioversión sincronizada de inmediato',ir:'b',ok:0,dt:300,fb:'Está estable: primero maniobras vagales y adenosina.'},
+    {t:'Amiodarona 150 mg IV',ir:'b',ok:0,dt:600,fb:'La amiodarona no es la primera opción en la TSV estable.'},
+    {t:'Diltiazem antes de cualquier otra cosa',ir:'b',ok:0,dt:300,fb:'Puede funcionar, pero las maniobras vagales y la adenosina van primero.'}]},
+  b:{v:vv('svt',178,128,82,22,98,36,36.8),a3d:'iv',txt:'Las maniobras no funcionaron. Tienes el carro de paro cerca.',
+   ops:[{t:'Adenosina 6 mg IV rápida con bolo de 20 ml de solución; luego 12 mg si no cede',ir:'c',ok:1,dt:180,fb:'Correcto: la adenosina se pone rápido porque dura segundos.'},
+    {t:'Adenosina 6 mg diluida y pasada en 5 minutos',ir:'c2',ok:0,dt:420,fb:'Lenta no sirve: se destruye en segundos. Va en bolo rápido.'},
+    {t:'Verapamilo y betabloqueador juntos',ir:'c2',ok:0,dt:300,fb:'Juntos pueden provocar bradicardia e hipotensión graves.'},
+    {t:'Desfibrilación a 200 J',ir:'x',ok:0,dt:60,shock:1,fb:'Con pulso nunca se desfibrila sin sincronizar.'}]},
+  c2:{v:vv('svt',176,110,74,24,97,34,36.8),txt:'Sigue igual.',
+   ops:[{t:'Adenosina 6 mg en bolo rápido y luego 12 mg',ir:'c',ok:1,dt:180,fb:'Bien corregido.'}]},
+  c:{v:vv('svt',160,90,76,30,96,32,36.8),a3d:'desfib',txt:'Tras 2 dosis sigue en TSV. Ahora la PA es 90/76, está pálida y dice que se va a desmayar.',
+   ops:[{t:'Sedar y hacer cardioversión sincronizada a 50 a 100 J',ir:'d',ok:1,dt:180,shock:1,fb:'Correcto: ahora está inestable.'},
+    {t:'Tercera dosis de adenosina, ahora de 18 mg',ir:'c',ok:0,dt:120,fb:'Ya no está estable: toca cardioversión sincronizada.'},
+    {t:'Desfibrilación sin sincronizar a 200 J',ir:'x',ok:0,dt:60,shock:1,fb:'Con pulso se sincroniza: sin sincronizar puede caer en FV.'},
+    {t:'Bolo de solución y revalorar en 30 minutos',ir:'c',ok:0,dt:600,fb:'La causa de la hipotensión es la taquicardia: hay que cortarla.'}]},
+  x:{v:vv('vf',0,0,0,0,0,10,36.8),a3d:'rcp',txt:'Pasa a FV.',
+   ops:[{t:'Código azul, RCP y desfibrilación',ir:'x2',ok:1,dt:180,shock:1,fb:'Correcto: ahora sí es FV.'}]},
+  x2:{v:vv('sinus',104,104,76,8,97,36,36.8),a3d:'bvm',txt:'Recupera pulso; está semiconsciente y la ventilas con bolsa.',fin:'mal',cierre:'Con pulso, la descarga siempre va sincronizada. TSV estable: vagales y adenosina; inestable: cardioversión sincronizada.'},
+  d:{v:vv('sinus',96,118,76,18,98,36,36.8),a3d:'ecg',txt:'Pasa a ritmo sinusal a 96. Se siente mejor.',fin:'bien',cierre:'Repaso: TSV estable → maniobras vagales y adenosina rápida (6 y 12 mg). Inestable → cardioversión sincronizada con sedación. Sigue la consulta con cardiología.'}}}
 };
 let sim=null;
 function simStart(k){const S=SIM[k];sim={k,nodo:S.ini,ok:0,mal:0,pasos:0,fb:null,hist:[],t:0,t1:null};simShow();}
@@ -1322,15 +1537,15 @@ function simShow(){const S=SIM[sim.k],N=S.n[sim.nodo];mstate={...N.v,t:CASOS[sim
   let fin=N.fin;if(S.reloj&&fin==='bien'&&sim.ok<sim.pasos)fin='medio';const res={bien:['ok','Buen resultado'],medio:['','Resultado regular'],mal:['no','Mal resultado']}[fin]||null;
   card.innerHTML=`${casoNav()}<div class="eyebrow">Caso con decisiones · ${CASOS[sim.k].t}</div><h1>${fin?res[1]:'¿Qué haces?'}</h1>
    ${sim.pasos===0?`<p>${S.intro}</p>`:''}
-   ${S.reloj?`<div class="reloj"><span>⏱ Tiempo del paro</span><b>${mmss(sim.t)}</b>${sim.t1!=null?`<span>1.ª descarga: ${mmss(sim.t1)}</span>`:''}</div>`:''}
+   ${S.reloj?`<div class="reloj"><span>⏱ ${S.reloj===2?'Tiempo del caso':'Tiempo del paro'}</span><b>${mmss(sim.t)}</b>${sim.t1!=null?`<span>1.ª descarga: ${mmss(sim.t1)}</span>`:''}</div>`:''}
    ${sim.fb?`<p class="${sim.fb.ok?'ok':'no'}">${sim.fb.ok?'✓':'✗'} ${sim.fb.t}</p>`:''}
    <div class="vit"><div><span>FC</span><b>${N.v.hr||'---'}</b></div><div><span>PA</span><b>${N.v.sys?N.v.sys+'/'+N.v.dia:'---'}</b></div><div><span>SpO₂</span><b>${N.v.spo2||'---'}</b></div><div><span>FR</span><b>${N.v.rr}</b></div><div><span>EtCO₂</span><b>${N.v.etco2}</b></div><div><span>Temp</span><b>${N.v.temp.toFixed(1)}</b></div></div>
    <p>${N.txt}</p>${N.rcp&&!fin?metroHTML():''}
-   ${fin?`<p class="analog">${N.cierre}</p><p class="node">Decisiones correctas: ${sim.ok} de ${sim.pasos}</p>${S.reloj?`<p class="node">Tiempo total: ${mmss(sim.t)} · primera descarga: ${sim.t1!=null?mmss(sim.t1)+(sim.t1<=180?' (meta: antes de 3 minutos ✓)':' (meta: antes de 3 minutos ✗)'):'no hubo'}</p>`:''}
+   ${fin?`<p class="analog">${N.cierre}</p><p class="node">Decisiones correctas: ${sim.ok} de ${sim.pasos}</p>${S.reloj===2?`<p class="node">Tiempo total del caso: ${mmss(sim.t)}</p>`:''}${S.reloj===1?`<p class="node">Tiempo total: ${mmss(sim.t)} · primera descarga: ${sim.t1!=null?mmss(sim.t1)+(sim.t1<=180?' (meta: antes de 3 minutos ✓)':' (meta: antes de 3 minutos ✗)'):'no hubo'}</p>`:''}
      <div class="row"><button class="btn primary" id="sim-again">Repetir el caso</button><button class="btn" id="sim-out">Volver al caso</button></div>`
     :`<div class="simops">${shuffle(N.ops.map((o,i)=>i)).map(i=>`<button class="btn simop" data-o="${i}">${N.ops[i].t}</button>`).join('')}</div>
      <div class="row"><button class="btn" id="sim-out">Salir</button></div>`}
-   <p class="legend"><span class="src c">C</span>Caso de práctica basado en guías clínicas generales (ACLS y sepsis). Confírmalo con las guías vigentes de tu institución.</p>`;
+   <p class="legend">${S.m?'<span class="src m">M</span>Idea del caso tomada de la guía del facilitador de HAL, con paciente, valores y redacción propios. ':''}<span class="src c">C</span>Caso de práctica basado en guías clínicas generales (ACLS y sepsis). Confírmalo con las guías vigentes de tu institución.</p>`;
   card.scrollTop=0;tag.textContent='Caso · '+CASOS[sim.k].t;
   card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=N.ops[+b.dataset.o];audioStop();sim.t+=o.dt||0;if(o.shock&&sim.t1==null)sim.t1=sim.t;sim.pasos++;if(o.ok)sim.ok++;sim.fb={ok:o.ok,t:o.fb};sim.nodo=o.ir;simShow();});
   if($('sim-again'))$('sim-again').onclick=()=>simStart(sim.k);
@@ -1438,6 +1653,22 @@ const VALORES=[
  ['Llenado capilar','Menos de 2 segundos','Más lento sugiere mala perfusión.'],
  ['Escala de Glasgow','15 puntos','8 o menos: la vía aérea suele necesitar protección.'],
  ['Pupilas','2–4 mm, iguales y reactivas','Una más grande que no reacciona (anisocoria) es signo de alarma neurológica.']];
+const LABS=[
+ ['Leucocitos','4 500 a 11 000/µl','Altos con fiebre: infección. Muy bajos en una sepsis grave también es mala señal.'],
+ ['Hemoglobina','12 a 16 g/dl (mujer) · 13.5 a 17.5 (hombre)','Menos de 7: suele indicarse transfusión. Una caída rápida hace buscar sangrado.'],
+ ['Plaquetas','150 000 a 400 000/µl','Bajan en la sepsis y la coagulación intravascular diseminada (CID).'],
+ ['Glucosa','70 a 110 mg/dl en ayuno','Más de 250 con cetonas y acidosis: cetoacidosis. Menos de 70: hipoglucemia.'],
+ ['Sodio','135 a 145 mEq/l','Fuera de rango causa confusión y convulsiones; se corrige despacio.'],
+ ['Potasio','3.5 a 5.0 mEq/l','Menos de 3.3: no iniciar insulina. Más de 6: riesgo de arritmia y paro (piensa en diálisis).'],
+ ['Cloro','98 a 106 mEq/l','Sube si se pasan muchos litros de solución salina.'],
+ ['Calcio','8.5 a 10.3 mg/dl','Se da calcio IV en la hiperpotasemia grave para proteger el corazón.'],
+ ['Creatinina','0.6 a 1.2 mg/dl','Sube con la deshidratación, el shock y la falla renal.'],
+ ['Lactato','Menos de 2 mmol/l','Más de 2 en la sepsis: mala perfusión. 4 o más: shock, aunque la presión parezca aceptable.'],
+ ['Troponina','Por debajo del límite del laboratorio','Sube en el infarto. Con elevación del ST en el ECG no se espera su resultado para reperfundir.'],
+ ['ALT y AST','Menos de 40 a 50 U/l','Altas en hepatitis, shock o intoxicación por paracetamol.'],
+ ['Gasometría arterial','pH 7.35 a 7.45 · PaCO₂ 35 a 45 · HCO₃ 22 a 26','pH bajo con HCO₃ bajo: acidosis metabólica (cetoacidosis, sepsis). pH bajo con CO₂ alto: falla respiratoria (EPOC, opioides).'],
+ ['PaO₂ y SaO₂','PaO₂ 80 a 100 mmHg · SaO₂ 95 a 100 %','PaO₂ menor de 60: hipoxemia que necesita oxígeno o ventilación.'],
+ ['Perfil toxicológico en orina','Negativo','Positivo a opioides, benzodiacepinas, cocaína u otras drogas orienta la intoxicación.']];
 const RITMOS=[
  {k:'sano',n:'Ritmo sinusal normal',s:{r:'sinus',hr:75},d:'Una onda P antes de cada QRS, intervalos regulares, 60–100 lpm.',h:'Nada que tratar: valora al paciente completo.'},
  {k:'bradi',n:'Bradicardia sinusal',s:{r:'sinus',hr:42},d:'Igual que el sinusal, pero a menos de 60 lpm.',h:'Si hay síntomas: atropina 1 mg; si no responde, marcapasos o infusión.'},
@@ -1501,7 +1732,35 @@ const GLOS={
  'Fowler':'Posición semisentada, con la cabecera a unos 45 grados.',
  'RCE':'Retorno de la circulación espontánea: vuelve el pulso después de un paro.',
  'sepsis':'Respuesta grave del cuerpo a una infección, que daña órganos.',
- 'presión media':'Presión arterial promedio durante el latido. Se busca 65 mmHg o más.'};
+ 'presión media':'Presión arterial promedio durante el latido. Se busca 65 mmHg o más.',
+ 'ISBARR':'Forma ordenada de pasar información a otro profesional: Identificarse, Situación, Antecedentes, Evaluación, Recomendación y Repetir lo acordado.',
+ 'MONA':'Regla para recordar el manejo inicial del infarto: morfina, oxígeno, nitroglicerina y aspirina. Hoy el oxígeno solo se da si la SpO₂ baja de 90 %.',
+ 'IAMCEST':'Infarto agudo de miocardio con elevación del ST en el ECG. Necesita reperfusión urgente.',
+ 'ICP':'Intervención coronaria percutánea: abrir la arteria tapada con un catéter y un balón o stent.',
+ 'trombólisis':'Dar un fármaco que disuelve el coágulo, como la alteplasa, en el infarto o la embolia pulmonar masiva.',
+ 'edema pulmonar':'Líquido dentro de los alvéolos. Da falta de aire, crepitantes y, si es grave, espuma rosada.',
+ 'shock cardiogénico':'Presión baja y mala perfusión porque el corazón no bombea lo suficiente, por ejemplo después de un infarto.',
+ 'shock séptico':'Sepsis con presión que no sube con líquidos y necesita vasopresor, o con lactato alto.',
+ 'inotrópico':'Fármaco que aumenta la fuerza con la que se contrae el corazón, como la dobutamina o la dopamina.',
+ 'vasopresor':'Fármaco que cierra los vasos para subir la presión, como la norepinefrina.',
+ 'cetoacidosis':'Complicación de la diabetes: sin insulina el cuerpo quema grasa, produce cetonas y la sangre se vuelve ácida.',
+ 'Kussmaul':'Respiración profunda y rápida con la que el cuerpo intenta sacar ácido en forma de CO₂.',
+ 'miosis':'Pupilas muy pequeñas, como puntas de alfiler. Típicas de la intoxicación por opioides.',
+ 'naloxona':'Antídoto de los opioides. Dura menos que muchos de ellos, por eso el paciente puede volver a dormirse.',
+ 'AESP':'Actividad eléctrica sin pulso: hay complejos en el monitor pero el corazón no bombea. No se desfibrila.',
+ 'TEP':'Tromboembolia pulmonar: un coágulo, casi siempre de las piernas, tapa arterias del pulmón.',
+ 'embolectomía':'Cirugía o cateterismo para sacar el coágulo de la arteria pulmonar.',
+ 'hiperinsuflación dinámica':'Atrapamiento de aire: empieza una respiración nueva antes de que salga todo el aire de la anterior. Pasa en la EPOC y el asma.',
+ 'VMNI':'Ventilación mecánica no invasiva, con mascarilla bien ajustada (BiPAP o CPAP), sin tubo.',
+ 'secuencia rápida':'Intubación con sedante y relajante dados uno tras otro para asegurar la vía aérea lo antes posible.',
+ 'hipoxia':'Falta de oxígeno en los tejidos.',
+ 'hiperglucemia':'Glucosa alta en la sangre, por lo general más de 180 mg/dl.',
+ 'hipoglucemia':'Glucosa baja, por lo general menos de 70 mg/dl. Da sudor, temblor, confusión y puede dar convulsiones.',
+ 'melena':'Heces negras y pegajosas por sangre digerida del tubo digestivo alto.',
+ 'hematemesis':'Vómito con sangre.',
+ 'disnea':'Sensación de falta de aire o respiración difícil.',
+ 'síndrome compartimental':'Presión que sube dentro de un músculo después de una lesión y corta la circulación. Duele mucho y es una urgencia.',
+ 'prebriefing':'Reunión antes de la simulación para explicar el objetivo, el maniquí y las reglas.'};
 let refSec='valores';
 // ---------- Diagramas dibujados: dónde van parches, electrodos, focos de auscultación y sitios de inyección ----------
 const TORSO=`<circle cx="130" cy="30" r="22" class="dk"/><path class="dk" d="M118,48 L142,48 L144,70 C170,72 196,74 210,86 C222,96 226,112 228,140 L232,232 L212,234 L206,150 L200,128 L198,200 C198,240 192,270 186,292 L74,292 C68,270 62,240 62,200 L60,128 L54,150 L48,234 L28,232 L32,140 C34,112 38,96 50,86 C64,74 90,72 116,70 Z"/>
@@ -1529,7 +1788,7 @@ const DIAG={
   pts:[[58,82,'#d63b3b','Deltoides (IM)','2 a 3 dedos debajo del acromion, en el centro del músculo. Hasta 1 ml.'],[134,82,'#e7c21e','Húmero proximal (IO)','cabeza del húmero, con el brazo sobre el abdomen.'],
    [70,200,'#8a5bd6','Ventroglúteo (IM)','cadera: palma en el trocánter, índice a la espina ilíaca. Sitio IM más seguro.'],
    [72,262,'#2f7fd8','Vasto lateral (IM)','tercio medio de la cara externa del muslo.'],[118,326,'#2fa84f','Tibia proximal (IO)','2 cm por debajo de la tuberosidad tibial, en la cara interna plana.']],
-  nota:'IM a 90 grados; IO perpendicular al hueso. En HAL se practican la IM del deltoides y el taladro IO en la tibia.'}
+  nota:'IM a 90 grados; IO perpendicular al hueso. En HAL se practican la IM del deltoides y el taladro IO en la tibia.'},
 };
 function diagHTML(k,head=true){const d=DIAG[k];if(!d)return '';
   return `<figure class="diag">${head?`<h3>${d.t}</h3>`:''}<svg viewBox="${d.vb}" role="img" aria-label="${d.t}">${d.svg}${d.pts.map((p,i)=>`<g class="dp"><circle cx="${p[0]}" cy="${p[1]}" r="6.6" fill="${p[2]}"/><text x="${p[0]}" y="${p[1]+3}" fill="${/f2f2f2|e7c21e/.test(p[2])?'#222':'#fff'}">${i+1}</text></g>`).join('')}
@@ -1546,7 +1805,8 @@ function procNav(){return navGrid('proc','Procedimientos',PROC.map((p,i)=>{const
 function pickProc(id){procId=procId===id?null:id;procFoco=null;if(window.onSelect3D)onSelect3D(null);renderProc();renderList();tag.textContent=procId?PROC.find(p=>p.id===procId).t:'Procesos';}
 function refCard(){let h=`${refNav()}<div class="eyebrow">Consulta rápida</div><h1>${REFSEC[refSec]}</h1>`;
   if(refSec==='valores')h+=`<p class="node">Adulto en reposo</p><table class="vt"><thead><tr><th>Signo</th><th>Normal</th><th>Cuándo preocuparse</th></tr></thead><tbody>${VALORES.map(([a,b,c])=>`<tr><td>${a}</td><td class="num">${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>
-   <p class="legend"><span class="src c">C</span>Valores de referencia generales para adultos; pueden variar según la guía o el laboratorio.</p>`;
+   <h3>Laboratorios del adulto</h3><p class="node">Los que se piden en los casos de HAL. En UNI el instructor puede mostrarlos cuando el alumno los solicita.</p><table class="vt"><thead><tr><th>Estudio</th><th>Normal</th><th>Cuándo preocuparse</th></tr></thead><tbody>${LABS.map(([a,b,c])=>`<tr><td>${a}</td><td class="num">${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>
+   <p class="legend"><span class="src c">C</span>Valores de referencia generales para adultos; pueden variar según la guía o el laboratorio. <span class="src m">M</span>La lista de estudios sigue la de la guía del facilitador de HAL, con rangos y explicaciones propios.</p>`;
   if(refSec==='ritmos')h+=`<p>Así se ve cada ritmo en la derivación II. Toca <b>Ver en el monitor</b> para verlo en movimiento.</p>${RITMOS.map((r,i)=>`<div class="rit"><div class="rith"><b>${r.n}</b><button class="chip sm" data-rit="${i}">Ver en el monitor</button></div><canvas class="strip" data-strip="${i}" height="70"></canvas><p>${r.d}</p><p class="node">${r.h}</p></div>`).join('')}
    <p class="legend"><span class="src c">C</span>Trazos dibujados para estudiar, no son registros reales.</p>`;
   if(refSec==='cuidado')h+=`<p>Para que HAL dure y funcione bien en cada práctica.</p>${CUIDADO.map(([t,a])=>sec(t,li(a))).join('')}
