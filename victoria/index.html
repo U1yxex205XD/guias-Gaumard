@@ -247,6 +247,9 @@ details.mas{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}de
 .aform button{border:0;border-radius:10px;background:var(--accent);color:#fff;padding:0 14px;font-size:16px;cursor:pointer}
 @media (max-width:900px){#afab{bottom:calc(76px + env(safe-area-inset-bottom,0px));right:12px;padding:11px}#afab span{display:none}
  #abox{right:8px;left:8px;width:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));height:min(70vh,560px)}}
+.amsg .acita{font-style:italic;color:var(--muted);border-left:3px solid var(--accent);padding-left:8px}
+.amsg .afuente{font-size:11.5px;color:var(--muted);margin-top:4px}
+.amsg .avid{width:100%;border-radius:8px;margin-top:6px;background:#000}
 @media print{#afab,#abox{display:none!important}}
 /* modo instructor y partograma */
 .isl{display:grid;gap:8px;margin-top:8px}.isl label{display:grid;grid-template-columns:120px 1fr 74px;align-items:center;gap:8px;font-size:13px}
@@ -2073,21 +2076,127 @@ SIM.nalgas={reloj:1,rl:'Tiempo desde que ves las nalgas',hito:'Nacimiento',lim:3
  fm:{v:{base:0,cp:0},a3d:'parto',fin:'medio',cierre:'El bebé nació con Apgar de 4 y 7 y necesitó ventilación breve. Las manos fuera al inicio evitan que los brazos se levanten.'},
  fmal:{v:{base:0,cp:0},a3d:'parto',fin:'mal',cierre:'La cabeza quedó atrapada varios minutos y el bebé nació muy deprimido. En el parto en nalgas: sin tracción, brazos uno por uno y cabeza flexionada.'}}};
 
+// ---------- preguntas frecuentes para el asistente, redactadas con palabras propias a partir del manual de usuario (sin copiar su texto)
+// MFAQ: [pregunta, respuesta, nota opcional]
+const MFAQ=[
+ // energía y baterías
+ ['¿Cuánto dura la batería de Victoria?','Con la batería llena trabaja unas 10 horas sin cable, según cuánto la uses. El nivel se ve en el primer indicador de batería, abajo a la izquierda en UNI.','Si la batería se agota, UNI la pone en espera sola para proteger sus piezas y no vuelve a arrancar hasta que la conectes al cargador.'],
+ ['¿Cuánto dura la batería del bebé?','Con carga completa el bebé aguanta unas 4 horas de simulación. Su nivel se ve en el segundo indicador de batería de UNI.','Antes de que se desconecte por batería baja, UNI muestra un aviso.'],
+ ['¿Cómo cargo al bebé?','Quita la tapa del puerto del pie izquierdo y conecta el cargador del bebé, que es distinto al de Victoria. Mientras carga, la cara parpadea en azul; cuando termina, el azul queda fijo.','Si el azul queda fijo desde que lo conectas, la batería ya estaba llena.'],
+ ['¿Dónde se carga Victoria?','El puerto de carga de Victoria está bajo el brazo derecho, tapado con un parche de piel. Usa su propio cargador de 12 V, no el del bebé.'],
+ ['¿Qué pasa si guardo a Victoria con la batería descargada?','La batería puede perder capacidad para siempre. Cárgala por lo menos una vez cada 60 días aunque no la uses.','La batería dura entre 3 y 5 años, y dura mucho menos si pasa más de 3 meses sin cargarse.'],
+ ['¿Para qué sirve el botón de espera de UNI?','Está abajo a la derecha de UNI y pone a Victoria en espera para ahorrar batería, por ejemplo durante una clase teórica.'],
+ ['¿Qué significa el signo de interrogación en la batería de Victoria?','UNI no se está comunicando con Victoria y por eso no puede leer su batería. Revisa la señal y que el módulo de radio esté conectado.'],
+ // conexión y UNI
+ ['¿Cómo enciendo y enlazo a Victoria con UNI?','Enciende la tableta, abre UNI con doble toque, elige Victoria y pulsa Start. El enlace inalámbrico tarda hasta un minuto en quedar listo.','Las barras de señal llenas en UNI indican que el enlace está bien.'],
+ ['¿Puedo conectar Victoria con cable?','Sí. El módulo USB de comunicación tiene un puerto de red: conecta el cable RJ45 del módulo al puerto de comunicación del costado derecho de Victoria. Sirve cuando no se permite usar radio o para diagnóstico.'],
+ ['¿Cómo uso varios simuladores con una sola computadora?','Pon cada simulador en un canal distinto y enciéndelos de uno en uno: espera a que el primero quede enlazado antes de abrir UNI para el siguiente. El canal se elige en Setup → Options → Environment.'],
+ ['¿Qué hago si nada funciona con la comunicación?','Cierra UNI, desconecta el módulo de radio por lo menos 5 segundos, vuelve a conectarlo y abre UNI otra vez. Espera a que termine de iniciar.','Nunca desconectes el módulo de radio con UNI abierto: el programa se detiene y el módulo se puede dañar.'],
+ ['¿Qué es el perfil Quick Start Victoria?','Es el perfil de UNI que trae los escenarios ya programados. Si no ves los escenarios, cárgalo desde File → Profile sin cerrar el programa.'],
+ ['¿Cómo inicio un escenario rápido (Quick Launch)?','En la página de Quick Launch los escenarios están agrupados por condición clínica (distocia, prolapso, hemorragia…). Elige una o varias categorías, toca el escenario y pulsa Start Scenario.','Elige la posición del bebé y prepara a Victoria para el parto antes de iniciar el escenario.'],
+ ['¿Qué son los favoritos en UNI?','En Quick Launch puedes marcar con la estrella las categorías que más usas, para que la lista muestre solo esas.'],
+ ['¿Cómo cambio los signos vitales?','En el panel Status/Details arrastra el control del signo o escribe el número y confirma con la palomita verde. Los patrones, ruidos y ritmos se eligen tocando el control para abrir su lista.','Los cambios se aplican hasta que pulses Apply, salvo que actives Instant Apply. Mientras cambian, los valores parpadean en amarillo.'],
+ ['¿Qué es un palette item?','Es un grupo de valores de signos vitales guardado con nombre, para cambiar varios signos de un solo golpe. Se crea con Save en el panel de detalles y se usa con Load.','Se guardan en el perfil activo.'],
+ ['¿Qué es el reloj de sesión?','Lleva el tiempo de cada práctica y la bitácora registra los eventos con esa hora. Se reinicia desde el menú File o tocando el reloj y Reset Session Clock.'],
+ ['¿Qué es la vista del cuerpo (Body View) en UNI?','Es un modelo 3D de Victoria con sus órganos que puedes girar y acercar. Si tocas una zona, UNI te lleva a esa categoría de controles.'],
+ ['¿Cómo hablo por la voz de Victoria?','Conecta los audífonos con micrófono a la computadora antes de abrir UNI. Pulsa el ícono de hablar para hablar como Victoria y el de audífonos para escuchar al alumno; actívalos juntos para conversar.','El alcance es de unos 50 m con vista directa. Mantén la antena derecha.'],
+ ['¿Por qué se oye la respiración y ruido en los audífonos?','El micrófono de Victoria es muy sensible para captar la voz del alumno, así que también capta los ruidos alrededor. Es normal.'],
+ ['¿Por qué no funciona el audio en vivo?','Si en Setup → Options está marcado simulador Generic, el audio no funciona. Cambia a Fixed y escribe el número de serie de tu Victoria.','Revisa también que el micrófono y los audífonos estén en sus puertos y que sean el dispositivo de audio predeterminado.'],
+ ['¿Cómo conecto el monitor virtual?','La tableta y la computadora del monitor se enlazan por una red inalámbrica llamada GaumardNet. Revisa en ambas que estén conectadas a GaumardNet y luego abre UNI y Gaumard Monitors.','En UNI, Monitors → Sensors → All on enciende todos los sensores del monitor.'],
+ ['¿Cómo creo la red GaumardNet si se borró?','En UNI, Help → Create ad-hoc Wireless Network: borra la red anterior, elige el adaptador inalámbrico, escribe GaumardNet, pulsa Set Dynamic IP y luego Apply. Reinicia la computadora.','El nombre distingue mayúsculas y debe ser igual en las dos computadoras.'],
+ ['¿Por qué no aparece la opción de monitor virtual?','Falta activarla. En Setup → Options → Environment pon el modo Fixed con el número de serie, luego en Add-ons marca Use virtual monitors con su código de activación y reinicia UNI.'],
+ ['¿Cómo calibro el lápiz de la tableta?','Usa la herramienta de calibración de lápiz del Panel de control de Windows, sosteniendo el lápiz como si escribieras.','Tocar = clic. Mantener presionado o usar el botón del lápiz = clic derecho, que se usa mucho en la gráfica de parto.'],
+ // parto: preparación
+ ['¿Cada cuándo debo lubricar?','Antes de cada parto, siempre a mano: cabeza y hombros del bebé, el canal, el cuello y la placenta, con el aceite mineral que trae Victoria.','Si no lubricas, se dañan el mecanismo de parto y el canal. La lubricación automática no sustituye este paso.'],
+ ['¿Cómo lleno el depósito de lubricante?','Usa la jeringa con tubo para aceite mineral. Primero vacía el depósito aspirando con la jeringa vacía; luego conéctala al puerto blanco marcado lube, del lado derecho de la cavidad del abdomen, e inyecta el aceite.','Le caben 10 ml y alcanzan para unos 5 partos.'],
+ ['¿Cómo funciona la lubricación automática?','Cuando el bebé entra al canal, dos orificios en la pared del canal sueltan aceite mineral sobre él. La controla el software.'],
+ ['¿Cómo coloco el cordón umbilical?','Conecta el cordón al bebé y acomódalo para que no se atore en el mecanismo. Se vale dejarlo como circular de cordón o como prolapso si eso es lo que se va a practicar.'],
+ ['¿Boca arriba o boca abajo pongo al bebé?','Boca abajo para las posiciones OIIA/OIDA (LOA/ROA) y boca arriba para OIIP/OIDP (LOP/ROP). Esa misma posición se elige en UNI antes de empezar.'],
+ ['¿Dónde va el aro del bebé?','Engancha el aro en su soporte, pasa el conector del brazo del motor por el aro y, ya con el bebé conectado, acomoda el aro justo debajo de sus rodillas.','En el parto en nalgas no se usa el aro.'],
+ ['¿Cómo sé que la varilla quedó trabada?','Métela hasta el fondo del puerto con las crestas hacia arriba, apoyando la otra mano en el pecho del bebé, y luego jala un poco hacia atrás: si no sale, quedó trabada.'],
+ ['¿Cómo preparo un parto en nalgas?','Quita el tapón del puerto de nalgas, flexiona la cabeza del bebé para que se vea ese puerto y mete la varilla de nalgas, que es más larga que la de vértice. Lubrica, llena el depósito, conecta al motor con las piernas estiradas (podálica) o dobladas (franca) y carga un escenario de nalgas.','En nalgas no se usa el aro del bebé.'],
+ ['¿Cómo preparo un prolapso de cordón?','Prepara el parto normal, lubrica placenta y cordón, deja el cordón entre el bebé y el cuello uterino, y arranca el escenario.'],
+ ['¿Cómo preparo una placenta previa?','Prepara el parto, lubrica placenta y cordón, y coloca la placenta en la parte baja según el grado de previa que quieras simular. Luego arranca el escenario.'],
+ ['¿Cómo calibro las contracciones con un monitor fetal real?','Coloca el transductor de contracciones un poco arriba del ombligo y el de frecuencia cardiaca (con gel) un poco abajo, con las bandas parejas. En UNI pon contracciones cada 2 min, de 40 s y 55 mmHg; espera a que termine una contracción y pulsa Auto Zero en el monitor.'],
+ // parto: durante
+ ['¿Cómo cargo un escenario de parto?','En la pestaña Labor pulsa Load, elige el escenario (cada uno trae su descripción) y pulsa Load. Luego elige la posición inicial del bebé y pulsa Play.'],
+ ['¿Para qué sirve la velocidad del parto?','Acelera el escenario sin cambiar su duración simulada. Por ejemplo, un parto de 30 minutos se puede ver en unos 2 minutos reales.','Durante la distocia de hombros la velocidad no se puede subir: se trabaja en tiempo real.'],
+ ['¿Qué es la curva de descenso?','Es la línea que marca a qué altura está la cabeza del bebé respecto a las espinas ciáticas, en centímetros, a lo largo del tiempo. Con clic derecho agregas un punto y luego lo arrastras para cambiar la velocidad de descenso.'],
+ ['¿Qué es la línea de avance?','Es la línea vertical verde que se mueve a la derecha mientras corre el parto. Cuando cruza un palette item de la línea de tiempo, ese cambio se aplica.','Cuando llega al final, el bebé se suelta solo, salvo que la distocia esté activa.'],
+ ['¿Cómo agrego cambios de signos durante el parto?','En la línea de tiempo de la gráfica, clic derecho → Add Palette. Elige el palette item, una frase o un archivo, pon el tiempo de transición y pulsa Add. Después puedes arrastrar el punto.'],
+ ['¿Qué es push to end?','Es una marca en la gráfica. Si al llegar al final la línea de avance ya pasó esa marca, el bebé nace solo; si no, UNI pregunta si quieres que nazca.'],
+ ['¿Cómo se programan las rotaciones del bebé?','Con Edit en la pestaña Labor eliges en qué estación empieza y termina la rotación interna y la externa. No se pueden encimar, y el cambio aplica a todos los escenarios.','Disable rotation apaga la rotación automática; aún puedes girar al bebé con los controles de giro.'],
+ ['¿Qué hace Contraction Descent?','Con esa opción el bebé solo baja durante las contracciones; entre contracciones se queda quieto.'],
+ ['¿Qué hace Contraction Response?','En cada contracción cambia la respuesta de Victoria: solo con frases (como paciente con analgesia) o con frases y aumento de pulso, presión y respiración (como paciente sin analgesia). Al terminar la contracción todo regresa.'],
+ ['¿Qué hace Smart Labor?','Ajusta la velocidad para que cada cambio de signos de la línea de tiempo se vea en tiempo real durante los segundos que elijas, y luego regresa a la velocidad que tenías.'],
+ ['¿Qué hace Check ROT/LOT?','Antes de soltar al bebé, revisa que los hombros estén en posición transversa (OIDT/OIIT).'],
+ ['¿Qué muestra la gráfica de fuerza del parto?','Muestra las contracciones de Victoria y cuánta fuerza usa el alumno al jalar al bebé. Sirve para ver si jala demasiado o fuera de las contracciones.','Úsala como apoyo: la tracción debe ir junto con las contracciones.'],
+ ['¿Cómo simulo la distocia de hombros?','Usa un escenario de distocia o pulsa Shoulder Dystocia en la pestaña Labor y elige en qué punto del descenso empieza. Con cada contracción aparece el signo de tortuga.','Si marcas McRoberts o presión suprapúbica, la distocia se quita sola cuando esas maniobras se hacen bien. La curva debe pasar el punto de inicio y dar tiempo a varias contracciones; si no, no verás el signo de tortuga.'],
+ ['¿Qué maniobras de distocia se pueden practicar?','McRoberts, presión suprapúbica, extracción del brazo posterior, posición de rodillas y codos o una combinación de maniobras sobre el bebé.'],
+ ['¿Se puede usar ventosa o fórceps?','Sí. La cabeza del bebé acepta fórceps y ventosa. La copa va sobre la cabeza entre las fontanelas; se espera la siguiente contracción y se jala parejo, perpendicular a la copa.'],
+ ['¿Cómo programo los signos del bebé al nacer?','En el panel Birthing Baby eliges pulso, respiración, cianosis, llanto y ruidos, y cuánto tiempo duran después del nacimiento (de 1 a 5 minutos).','Se programan mientras el bebé sigue conectado a Victoria; después del nacimiento ya no se pueden cambiar. Aparecen unos 10 segundos después de separarlo, y el llanto dura solo el primer minuto.'],
+ // después del parto
+ ['¿Qué hace el motor al terminar el parto?','Al nacer el bebé, el motor se retrae solo unos 5 cm para dejar espacio para sacar la placenta.','No saques la placenta mientras el mecanismo se mueve: espera a que esté retraído.'],
+ ['¿Cómo regreso el motor al inicio?','Saca la placenta, quita la cubierta de contracciones y el aro, y pulsa Reset en UNI.','No apagues a Victoria hasta que el motor regrese por completo. Nunca pulses Reset con el bebé todavía conectado al brazo: se dañan el canal y el bebé.'],
+ ['¿Cómo lleno el depósito de hemorragia posparto?','En un recipiente mezcla el colorante de sangre de Gaumard con agua. Con la jeringa con tubo, inyéctala por el puerto blanco de la placa trasera de la cubierta posparto (marcado en verde). Le cabe hasta 1 litro.','Usa solo la sangre de Gaumard: otras con azúcar o aditivos tapan el sistema.'],
+ ['¿Cómo lleno el depósito de orina?','Conecta la jeringa del kit de vejiga al puerto blanco de orina de la cubierta posparto y llénalo. Le caben 200 ml.'],
+ ['¿Cómo monto el sistema posparto?','Llena primero los depósitos de sangre y orina. Une el periné a la cubierta cerrando sus tres seguros (cuesta trabajo, mejor con ayuda), conecta el cable del supositorio y la manguera de conector blanco, mete el periné, conecta la corriente, asienta la cubierta y fija el periné con los broches blancos.','El periné se puede cambiar por el inserto de episiotomía de 4.º grado.'],
+ ['¿Cómo activo y detengo la hemorragia?','En UNI pon en ON la hemorragia vaginal, la uterina o las dos, y pulsa Apply → NOW. Para detenerla, ponlas en Off y otra vez Apply → NOW.','También puedes cambiar la presión del útero para que el fondo se sienta más firme o más blando.'],
+ ['¿Cómo cambio el canal de parto y el cuello?','Vacía los depósitos de lubricante y de sangre, desconecta la uretra del puerto de orina, suelta el cuello de sus pestañas, gira los 6 broches del canal en contra del reloj, desconecta la manguera verde (izquierda de Victoria) y la transparente (derecha) y saca el canal por la cavidad del abdomen. Para poner uno nuevo, se hace al revés.'],
+ ['¿Cómo funciona el supositorio rectal?','El periné posparto tiene un receptor que reconoce el supositorio. Ponle aceite mineral y mételo en el recto; UNI lo registra.'],
+ ['¿Cómo preparo una cesárea?','Elige un escenario de cesárea, quita la cubierta de contracciones, suelta al bebé del motor y regresa el motor. Pon la cubierta de cesárea, ponle aceite a los orificios del inserto quirúrgico, encájalo en los broches metálicos y ponle aceite encima antes de cortar.','Puedes poner en la cubierta una cabeza o unas nalgas de bebé para practicar Zavanelli.'],
+ ['¿Qué capas trae el inserto de cesárea?','Piel, tejido subcutáneo con sangre simulada, fascia (permite incisión de Pfannenstiel), músculo recto que se puede separar y peritoneo.'],
+ // brazos, fármacos y signos
+ ['¿Cómo programo las jeringas de fármacos?','Con Victoria encendida y UNI en modo automático, ve a Set Med ID. Pon el soporte en la muñeca derecha con la palma hacia arriba y la jeringa sin aguja, derecha sobre el antebrazo. Elige el fármaco y la concentración y pulsa Add. Si falla, pulsa Retry.','Rotula cada jeringa. Si pierdes una, borra ese fármaco de la lista y programa otra.'],
+ ['¿Cómo pongo un fármaco en el brazo derecho?','Primero purga el brazo: conecta el tubo de drenaje negro y llena por el puerto blanco hasta que salga líquido. Luego llena la jeringa programada con agua, inyecta en una vena del dorso de la mano o del antebrazo, y deja la jeringa cerca del brazo para que la reconozca.','Inyecta máximo 40 ml sin drenar, a no más de 1 litro por hora. Si no la reconoce, la bitácora dice Unknown Med.'],
+ ['¿Qué hago con el brazo de fármacos al terminar?','Púrgalo con agua limpia con Victoria encendida al final de cada sesión. Si no lo vas a usar en una semana o más, púrgalo con alcohol isopropílico al 70 %.','Victoria debe estar encendida siempre que trabajes con ese brazo, incluso al purgar; si no, se daña.'],
+ ['¿Cómo uso el brazo izquierdo para venoclisis?','Con Victoria encendida, conecta el tubo de drenaje negro al puerto del brazo izquierdo con la punta en un recipiente más bajo que el brazo, y llena por el puerto blanco con la jeringa.','Nunca llenes sin el drenaje puesto. Al terminar, enjuaga con agua destilada.'],
+ ['¿Qué calibre de aguja puedo usar?','En los brazos, agujas de 22 G o más delgadas; las más gruesas acortan la vida de la piel y las venas. En el inserto lumbar de la epidural, de 18 G o más delgadas.'],
+ ['¿Cómo calibro la presión arterial manual?','Pon el brazalete en el brazo como en una paciente real. En UNI, Setup → Calibration → Blood pressure: pon el brazalete en 0 y pulsa OK, luego 20 mmHg y OK, y sigue subiendo según te pida, hasta Finish.'],
+ ['¿Cómo uso la presión automática (PANI)?','Actívala en Setup → Options → Victoria Features → Use automatic NIBP. Calíbrala con el kit de pera conectado a la manguera del brazalete en el brazo izquierdo, y luego conecta el brazalete al monitor.','Funciona con un solo brazalete a la vez. Si lo quitas, vuelve a ponerlo en el mismo lugar o la lectura cambia. Al activarla, se apaga la presión manual.'],
+ ['¿Cómo calibro el oxímetro?','Pon el sensor en el índice izquierdo, enciende el oxímetro y abre la calibración de saturación en UNI. Con las flechas ajusta hasta que el oxímetro marque 98; espera 20 a 30 segundos a que se estabilice y pulsa Next. Repite con 80 y 60.','Solo se calibra para un oxímetro a la vez. Los que miden monóxido de carbono o metahemoglobina no funcionan.'],
+ ['¿Cómo calibro las compresiones de RCP?','En Setup → Calibration → Compressions elige la profundidad meta y haz 5 compresiones cuando te lo pida (un óvalo verde confirma cada una). Al final pulsa Save.','Durante cualquier calibración Victoria no respira ni sube el pecho. Es normal.'],
+ ['¿Puedo dar respiración boca a boca a Victoria?','No. La vía aérea no se puede limpiar y se puede llenar de moho. Usa bolsa-mascarilla.'],
+ ['¿Qué ruidos y patrones de respiración tiene?','Patrones normal, Kussmaul, Cheyne-Stokes, Biot, apnéustico y apnea. Ruidos por pulmón: normal, sibilancias, crepitantes, estertores, roncus, bronquial, roce pleural, entre otros.'],
+ ['¿Cómo conecto el ECG?','Con Victoria encendida, abre las tapas de los broches de ECG, conecta los cables al simulador y al monitor, y enciende el monitor.','Nunca des una descarga en los broches de ECG (los verdes): Victoria se daña por dentro y la garantía no lo cubre.'],
+ ['¿Cómo se desfibrila a Victoria?','Solo con el cable de broches de desfibrilación: el broche rojo va al ápex y el negro al esternón, y el cable se conecta al desfibrilador real. Acepta hasta 360 J.','Nunca uses palas ni parches con gel. Victoria debe estar armada, seca y sin tocar superficies metálicas. No toques los broches durante la descarga.'],
+ ['¿Cómo pongo el cartucho de CO2?','Abre el estuche girando la tapa al revés del reloj, mete el cartucho nuevo y atorníllalo sin detenerte hasta que quede firme (se enfría al perforarse el sello). Cierra el estuche y conecta su manguera al puerto blanco del lado derecho del torso con un cuarto de vuelta. Luego sube Lung CO2 en UNI.','Ajusta solo con la mano. Nunca apuntes el cartucho a nadie.'],
+ ['¿Cómo controlo los ojos de Victoria?','Desde UNI puedes poner movimientos (normal o rápido), seguimiento automático de un dedo, nistagmo, estrabismo, parpadeo, ptosis y blefaroespasmo. La palanca (joystick) mueve los ojos a mano.','Para el seguimiento, mueve el dedo despacio y sin salirte del ancho de su cara.'],
+ // cuidado
+ ['¿Qué no debo usar sobre la piel de Victoria?','Plumas, tinta, marcadores, periódico, yodo o betadine: manchan para siempre. Evita anillos y objetos filosos, y no la arrastres al moverla.'],
+ ['¿Cómo cuido el inserto de la epidural?','No dejes nada recargado encima porque se marca. Palpa con las yemas, no con las uñas. Límpialo con un trapo con jabón de trastes diluido y, si queda adhesivo, con toallitas de alcohol. Un poco de talco quita lo pegajoso.'],
+ ['¿Cómo reparo una cortada en la piel?','Con el kit de silicón: aplica el adhesivo despacio sobre el daño, quita el exceso con un trapo sin pelusa y deja secar por lo menos 2 horas antes de usarla.'],
+ ['¿Cómo cambio las venas de los brazos?','Purga el brazo, desatornilla el antebrazo con la llave Allen, desconecta la línea de pulso (y el cable del oxímetro en el izquierdo o las mangueras de fármacos en el derecho), quita la piel y cambia las venas. Usa talco para volver a meter la piel.'],
+ ['¿Cuánto pesa Victoria?','Unos 40 kg sin cubierta. Cubierta de contracciones 5 kg, de cesárea 4 kg, posparto 6 kg y de palpación 11 kg.'],
+ ['¿Qué capacidad tienen los depósitos?','Hemorragia posparto 1000 ml; sangrado del parto y líquido amniótico 200 ml; orina 200 ml; lubricante 10 ml; drenaje 30 ml.'],
+ ['¿Qué hace Factory Settings?','En el menú de calibración regresa todos los sensores de Victoria y del bebé a como venían de fábrica, borrando las calibraciones que hayan hecho.','Ahí mismo está Reset Labor Motor, con flechas para mover el motor de 5 en 5 cm.'],
+ ['¿Qué necesito para llamar a soporte de Gaumard?','Ten a la mano el número de serie de Victoria y acceso al simulador por si te piden revisar algo.'],
+ ['¿Qué no cubre la garantía?','Daños por mal uso, accidentes, falta de mantenimiento, limpieza incorrecta o reparaciones hechas por alguien que no sea Gaumard. Tampoco la tableta ni las computadoras, que tienen su propia garantía.']];
+
 // ---------- asistente "Pregúntale a Victoria": entiende la pregunta por palabras clave y sinónimos y responde solo con lo que ya está en la guía
 const ASIS=(()=>{
- const STOP=new Set('a al algo ante como con cual cuando de del donde el ella en era es esta este esto hace hay la las le lo los me mi mas mas para pero por que se si sin su sus te tengo un una unos y o ya yo hago hacer puedo debo pasa porque victoria simulador maniqui quiero ver mostrar muestra muestrame explica explicame dime necesito ayuda favor'.split(' '));
+ const STOP=new Set('a al algo ante como con cual cuando de del donde el ella en era es esta este esto hace hay la las le lo los me mi mas mas para pero por que se si sin su sus te tengo un una unos y o ya yo hago hacer puedo debo pasa porque victoria simulador maniqui quiero ver mostrar muestra muestrame explica explicame dime necesito ayuda favor pongo pon poner pone uso usa usar usando cuanto cuantos cuanta debo puede deberia tiene tener'.split(' '));
  const stem=w=>{w=w.replace(/(aciones|acion|amiento|mente|ando|iendo|ados|idas|idos|adas|ado|ida|ido|ada|ar|er|ir|es|s)$/,'');if(w.length>4)w=w.replace(/[aeo]$/,'');return w.length>5?w.slice(0,5):w;};
  const tok=s=>norm(strip(s)).replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w)).map(stem).filter(w=>w.length>2);
  // grupos de sinónimos: cualquier palabra del grupo cuenta como las demás
  const SIN=['conect vincul enlaz empar link sincr connec senal','tablet uni compu softw program pantal','error falla probl funci sirve trab atora atasc mal','sangr hemor sangra',
   'bebe neona feto nino recie','mont armar coloc poner insta engan ajust','quita saca sal desmo retir solt suelt liber relea','varil tubo barra vasta','carg bater pila energ cargad',
   'lubri aceit','canal vagin vulva perin intro','hombr disto','nalga pelvi podal','rcp reani paro','presi tensi','monit ctg cardi fetal fcf latid','placen alumb','cervi cuell dilat',
-  'contr pujo','manga mangu','orina vejig sonda','escen caso','cesar','episi corte','pospa despu tras','llor llant grit'].map(g=>g.split(' '));
+  'contr pujo','manga mangu','orina vejig sonda','escen caso','cesar','episi corte','pospa despu tras','llor llant grit','reini regre reset inici'].map(g=>g.split(' '));
  const SYN={};SIN.forEach(g=>g.forEach(w=>SYN[w]=g));
  const exp=t=>[...new Set(t.flatMap(w=>{const g=Object.keys(SYN).find(k=>w.startsWith(k)||k.startsWith(w)&&w.length>=4);return g?[w,...SYN[g]]:[w];}))];
  // fallas que se preguntan seguido y que no están como tales en la lista de Consulta (redactadas con lo que ya dice la guía)
  const AFAQ=[
   ['El bebé no se enlaza con la tableta','Casi siempre es la batería del bebé, o falta pedir el enlace desde UNI.','Carga al bebé por el pie izquierdo hasta que la luz azul quede fija. Luego, en la pestaña Labor de UNI, pulsa Connect Baby. Si aparece Baby Disconnected, la batería se volvió a agotar.'],
+  ['El bebé no se suelta y la distocia está activa','Con la distocia de hombros encendida, el bebé no se suelta solo al final.','Apaga la distocia y pulsa Release Baby.'],
+  ['Victoria no funciona con la batería','La batería está vieja o no se cargó completa.','Al conectar el cargador, deja que su luz pase por todo el ciclo de carga. Si no mejora, hay que cambiar la batería (duran de 3 a 5 años).'],
+  ['No hay enlace usando cable','El cable de red o el módulo USB no están conectados, o el número de serie está mal.','Revisa el cable y el módulo en el puerto USB, y el número de serie en Setup → Options → Environment.'],
+  ['No se detectan las ventilaciones','El sensor de ventilación no está calibrado.','Usa el asistente de calibración de ventilaciones en Setup → Calibration.'],
+  ['Los ruidos de Victoria se oyen bajito o no se oyen','El volumen de ese ruido está bajo o en silencio.','Sube el volumen en el panel de estado de UNI.'],
+  ['Sale líquido o no entra más en el brazo','El depósito interno del brazo, de 40 ml, está lleno.','Conecta el drenaje para sacar el exceso.'],
+  ['El monitor virtual no recibe los signos','UNI no está mandando los signos o el módulo de radio no está conectado.','En UNI, Monitors → Configuration: elige el adaptador inalámbrico y revisa que el nombre y el puerto coincidan con Comm Setup del monitor. Conecta el módulo y reinicia.'],
+  ['El oxímetro no lee aunque está calibrado','El oxímetro mide monóxido de carbono o metahemoglobina, o es otro equipo.','Victoria solo funciona con un oxímetro a la vez y no con esos modelos. Calibra con el que vas a usar.'],
+  ['No sale CO2 aunque puse un cartucho nuevo','La conexión del cartucho o el equipo de medición fallan.','Revisa que Lung CO2 esté arriba de 0, la manguera en el puerto blanco del torso y tu capnógrafo.'],
   ['La varilla no sale del bebé','El bebé tiene un seguro interno que solo suelta el software. No se saca a mano.','Pulsa Release Baby en UNI o deja que la curva de parto llegue al final. No la fuerces; si el seguro no abre, llama al soporte de Gaumard.']];
  let KB=null;
  const build=()=>{KB=[];const add=(kind,title,body,data)=>KB.push({kind,title,data,tt:new Set(tok(title)),tb:new Set(tok(title+' '+body))});
@@ -2095,17 +2204,20 @@ const ASIS=(()=>{
   PROC.forEach(p=>add('proceso',p.t,p.d+' '+p.p.map(x=>x[0]).join(' '),p));
   FEAT.forEach(f=>add('ficha',f.nombre,[f.resumen,...[f.pasos,f.software,f.clinica].flatMap(a=>(a||[]).map(x=>x[1]))].join(' '),f));
   Object.keys(CASOS).forEach(k=>add('caso',CASOS[k].t,(CASOS[k].ves||'')+' '+(CASOS[k].man||''),k));
+  MFAQ.forEach(q=>add('faq',q[0],q[1]+' '+(q[2]||''),q));
   CUIDADO.forEach(([sec,its])=>its.forEach(([s,t])=>{const tt=strip(t).split(/[:.]/)[0].slice(0,70);add('cuidado',tt,sec+' '+t,[sec,t]);}));
   Object.keys(GLOS).forEach(k=>add('glos',k,GLOS[k],k));
+  // subtítulos de los videos, en ventanas de 3 frases: lo que solo se dice en un video también se encuentra
+  Object.keys(SUBS).forEach(k=>{const c=SUBS[k],nm=CLIPNAME[k]||(byId(k)||{}).nombre||k;for(let i=0;i<c.length;i+=2){const w=c.slice(i,i+3);add('video',nm,w.map(x=>x[2]).join(' '),{k,nm,t:w[0][0],txt:w.map(x=>x[2]).join(' ')});}});
   DF={};KB.forEach(e=>e.tb.forEach(x=>DF[x]=(DF[x]||0)+1));};
  let DF={};const idf=x=>Math.log(1+KB.length/(1+(DF[x]||0)))/2;
- const W={falla:1.15,proceso:1.1,ficha:1,caso:.8,cuidado:.85,glos:.7};
+ const W={faq:1.1,falla:1.15,proceso:1.1,ficha:1,caso:.8,cuidado:.85,glos:.7,video:.75};
  function ask(q){if(!KB)build();const n=norm(q),qt=tok(q);if(!qt.length)return [];
   const neg=/\b(no|nunca|error|falla|problema|trab|atora|atasc|ya no)\b/.test(n),how=/\b(como|pasos|proceso|montar|colocar|armar)\b/.test(n),what=/\b(que es|que significa|significa|definicion)\b/.test(n);
   const eq=qt.map(w=>exp([w]));
   return KB.map(e=>{let s=0;eq.forEach(g=>{let b=0;g.forEach(w=>{for(const x of e.tt)if(x.startsWith(w)||w.startsWith(x)&&x.length>=4){b=Math.max(b,(g[0]===w?3:2)*idf(x));}
      if(!b)for(const x of e.tb)if(x.startsWith(w)||w.startsWith(x)&&x.length>=4){b=Math.max(b,(g[0]===w?1:.7)*idf(x));}});s+=b;});
-    s=s/Math.sqrt(qt.length)*W[e.kind]*(neg&&(e.kind==='falla'||e.kind==='cuidado')?1.6:1)*(how&&(e.kind==='proceso'||e.kind==='ficha')?1.3:1)*(what&&e.kind==='glos'?2:1);
+    s=s/Math.sqrt(qt.length)*W[e.kind]*(neg&&(e.kind==='falla'||e.kind==='cuidado')?1.6:1)*(how&&(e.kind==='proceso'||e.kind==='ficha'||e.kind==='faq')?1.3:1)*(what&&e.kind==='glos'?2:1);
     return {e,s};}).filter(r=>r.s>=1.2).sort((a,b)=>b.s-a.s);}
  const ol=a=>`<ol class="pasos3">${a.map(t=>`<li>${t}</li>`).join('')}</ol>`;
  function answer(e){const d=e.data,b=(go,t)=>`<button class="abtn" data-ago="${go}">${t}</button>`;
@@ -2114,8 +2226,11 @@ const ASIS=(()=>{
   if(e.kind==='ficha')return `<b>${d.nombre}</b><p>${d.resumen}</p>${d.pasos&&d.pasos.length?ol(d.pasos.slice(0,3).map(x=>x[1])):''}${b('f:'+d.id,'Mostrar en Victoria')}`;
   if(e.kind==='caso')return `<b>Caso: ${CASOS[d].t}</b><p>${CASOS[d].ves||''}</p>${b('c:'+d,'Abrir el caso')}`;
   if(e.kind==='cuidado')return `<b>${d[0]}</b><p>${d[1]}</p>${b('r:cuidado','Ver cuidado del simulador')}`;
+  if(e.kind==='faq')return `<b>${d[0]}</b><p>${d[1]}</p>${d[2]?`<p class="muted"><i>Ojo:</i> ${d[2]}</p>`:''}<p class="afuente">Según el manual de usuario</p>`;
+  if(e.kind==='video'){const mm=Math.floor(d.t/60)+':'+String(Math.floor(d.t%60)).padStart(2,'0');
+   return `<b>Video: ${d.nm}</b><p>Se explica cerca del minuto ${mm}:</p><p class="acita">«${d.txt}»</p><video class="avid" controls playsinline preload="none" src="${clipSrc(d.k)}#t=${Math.max(0,d.t-1).toFixed(1)}"></video>`;}
   return `<b>${d}</b><p>${GLOS[d]}</p>`;}
- const KN={falla:'Falla',proceso:'Proceso',ficha:'Ficha',caso:'Caso',cuidado:'Cuidado',glos:'Término'};
+ const KN={faq:'Pregunta',falla:'Falla',proceso:'Proceso',ficha:'Ficha',caso:'Caso',cuidado:'Cuidado',glos:'Término',video:'Video'};
  const START=['¿Cómo monto el canal de parto?','El bebé no se conecta a la tableta','¿Cómo coloco al bebé en el motor?','El bebé no se suelta al final','Distocia de hombros','¿Cómo cargo a Victoria?'];
  let box,log,inp,last=[];
  const chips=a=>`<div class="achips">${a.map(t=>`<button class="achip" data-aq="${t.replace(/"/g,'&quot;')}">${t}</button>`).join('')}</div>`;
@@ -2130,7 +2245,7 @@ const ASIS=(()=>{
  function init(){const fab=document.createElement('button');fab.id='afab';fab.setAttribute('aria-label','Pregúntale a la guía');
   fab.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Pregúntale</span>';
   box=document.createElement('section');box.id='abox';box.setAttribute('aria-label','Asistente de la guía');
-  box.innerHTML=`<header><div><b>Pregúntale a la guía</b><small>Responde con lo que está en la guía de Victoria</small></div><button class="ax" aria-label="Cerrar">×</button></header>
+  box.innerHTML=`<header><div><b>Pregúntale a la guía</b><small>Responde con la guía, los videos y el manual</small></div><button class="ax" aria-label="Cerrar">×</button></header>
    <div class="alog"></div><form class="aform"><input type="text" placeholder="Escribe una pregunta o un problema…" aria-label="Pregunta" autocomplete="off"><button type="submit" aria-label="Enviar">➤</button></form>`;
   document.body.append(fab,box);log=box.querySelector('.alog');inp=box.querySelector('input');
   say(`Pregúntame cómo se hace algo con Victoria o qué hacer si algo falla. Te muestro la respuesta y te llevo al lugar de la guía.${chips(START)}`,'bot');
