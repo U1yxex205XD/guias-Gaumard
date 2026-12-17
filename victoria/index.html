@@ -216,6 +216,12 @@ table.vt{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}.vt 
 .loader p{margin:0;font-size:.9em;color:var(--muted)}
 @keyframes lpulse{50%{opacity:.75}}
 @media (prefers-reduced-motion:reduce){.loader svg{animation:none}.loader,.loader .lbar i{transition:none}}
+.pasos3{counter-reset:p;list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}.pasos3 li{counter-increment:p;position:relative;padding-left:34px;line-height:1.5}
+.pasos3 li::before{content:counter(p);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font:600 12px/24px var(--f-body,system-ui);text-align:center}
+ul.plano{padding-left:18px;margin:8px 0 0;display:grid;gap:6px;line-height:1.5}
+details.mas{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}details.mas summary{cursor:pointer;font-weight:600;color:var(--accent);list-style:none}details.mas summary::before{content:'＋ '}details.mas[open] summary::before{content:'－ '}
+.cgrp{display:flex;gap:8px;margin:0 0 12px}.cgrp .chip[aria-pressed=true]{background:var(--accent)!important;color:#fff}
+.fuente{margin-top:16px;font-size:12px;color:var(--muted)}
 /* modo instructor y partograma */
 .isl{display:grid;gap:8px;margin-top:8px}.isl label{display:grid;grid-template-columns:120px 1fr 74px;align-items:center;gap:8px;font-size:13px}
 .isl label span{color:var(--muted)}.isl b{font:500 12px var(--f-mono);text-align:right}.isl select.gq{margin:0;grid-column:2/4}
@@ -568,11 +574,18 @@ const OFI={
 
 function INTRO(){return `<div class="eyebrow">Simulación obstétrica · guía de estudio</div><h1>Simuladora Victoria S2200</h1>
    <div class="node">Gaumard · paciente obstétrica inalámbrica · ${FEAT.length} fichas · 19 videos</div>
-   <p>Toca una región del cuerpo (cabeza, tórax, brazos, abdomen, periné o el bebé) o un tema en los botones de abajo para ver sus puntos. También puedes elegir una ficha de la lista. Cada ficha dice qué puedes practicar, cómo se hace y dónde lo controla el instructor, con el fragmento del video y subtítulos en español.</p>
-   <p class="analog"><b>Para ubicarte:</b> Victoria está en posición de litotomía: acostada boca arriba con las caderas y rodillas flexionadas, las piernas separadas y las pantorrillas apoyadas en las perneras. El bebé de parto va dentro de su abdomen sobre un motor, la tableta con UNI es el “cerebro” y el monitor de cabecera muestra los signos. Lo que haces sobre ella queda en la bitácora del instructor.</p>
-   <p class="node" id="how3d">Arrastra para girar; usa la rueda o pellizca para acercar. Al elegir un punto la cámara se acerca y anima lo que hace la simuladora; en el parto, Victoria se vuelve translúcida para ver al bebé por dentro. Modelos 3D generados con Meshy AI a partir de los videos.</p>
-   <p>En <b>Casos</b> lees trazados del monitor fetal y resuelves casos tomando decisiones, algunos contra el reloj. En <b>Procesos</b> sigues procedimientos paso a paso. En <b>Consulta</b> tienes valores y escalas, algoritmos, trazados, sonidos, diagramas y un glosario. En <b>Examen</b> pones a prueba lo que aprendiste.</p>
-   <p class="legend"><span class="src v">V</span>se ve en los videos de la carpeta · <span class="src m">M</span>manuales de Gaumard (usuario y facilitador), explicados con otras palabras · <span class="src c">C</span>complemento clínico general; confírmalo con tus guías y el manual del simulador · <span class="src o">O</span>sitio oficial de Gaumard, <a href="https://www.gaumard.com/victoria" target="_blank" rel="noopener">gaumard.com/victoria</a> (consultado en noviembre de 2026)</p>`;}
+   <p>Toca una región del cuerpo o un tema de abajo para ver sus puntos, o elige una ficha de la lista. Cada ficha trae el video con subtítulos, los pasos clave y, en <b>Ver más</b>, lo del programa y lo clínico.</p>
+   <p class="node" id="how3d">Arrastra para girar y pellizca o usa la rueda para acercar. <b>Piezas</b> muestra a Victoria desarmada.</p>
+   <p class="fuente">Fuentes: videos y manuales de Gaumard, explicados con otras palabras, más complemento clínico general. Modelos 3D generados con Meshy AI.</p>`;}
+
+// Ficha corta: 3 pasos a la vista; lo demás plegado en "Ver más". La fuente va una vez al pie, no en cada renglón.
+const SRCN={v:'videos de Gaumard',m:'manuales de Gaumard',c:'complemento clínico',o:'sitio oficial de Gaumard'};
+function fichaCuerpo(f){const pasos=f.pasos||[],top=pasos.slice(0,3),rest=pasos.slice(3),ol=a=>a.length?`<ol class="pasos3">${a.map(x=>`<li>${x[1]}</li>`).join('')}</ol>`:'',ul=a=>a&&a.length?`<ul class="plano">${a.map(x=>`<li>${x[1]}</li>`).join('')}</ul>`:'';
+  const ofi=OFI[f.id]?OFI[f.id].map(t=>[O,t]):null,srcs=new Set([...(pasos),...(f.software||[]),...(f.clinica||[]),...(ofi||[])].map(x=>x[0]));
+  const mas=(rest.length?`<h3>Más pasos</h3>${ul(rest)}`:'')+sec('En el software del instructor',ul(f.software))+sec('Para la clínica',ul(f.clinica))+(ofi?sec('Según el sitio oficial',ul(ofi)):'');
+  return `${top.length?`<h3>Cómo practicarlo</h3>${ol(top)}`:''}${f.tip?`<p class="analog"><b>Consejo:</b> ${f.tip}</p>`:''}
+   ${mas?`<details class="mas"><summary>Ver más</summary>${mas}</details>`:''}
+   <p class="fuente">Fuente: ${[...srcs].map(k=>SRCN[k]).filter(Boolean).join(' · ')}</p>`;}
 
 
 // ---------- utilidades
@@ -597,7 +610,7 @@ window.onBodyTap=(sx,sy,onBody,reg)=>{if(mode==='examen')return;
   if(reg){setRegion(region===reg?null:reg);return;}
   let best=null,bd=1e9;for(const f of FEAT){if(f.sinModelo)continue;const p=pos(f);if(!p.vis)continue;const d=(p.x-sx)**2+(p.y-sy)**2;if(d<bd){bd=d;best=f;}}
   if(best)setRegion(region===regOf(best)?null:regOf(best));};
-const li=a=>a&&a.length?`<ul>${a.map(([s,t])=>`<li><span class="src ${s}">${s.toUpperCase()}</span>${t}</li>`).join('')}</ul>`:'';
+const li=a=>a&&a.length?`<ul class="plano">${a.map(([s,t])=>`<li>${t}</li>`).join('')}</ul>`:'';
 const sec=(t,h)=>h?`<h3>${t}</h3>${h}`:'';
 function clipHTML(id){const c=CLIPS[id];if(!c)return'';return `<div class="clip"><video id="vid" controls preload="none" playsinline poster="${posterSrc(id)}" src="${clipSrc(id)}"></video></div>`;}
 // Subtítulos en español (traducción de la narración de cada fragmento)
@@ -698,9 +711,9 @@ function featCard(f){
    ${SONFOR[f.id]?sndHTML(SONFOR[f.id]):''}${f.id==='rcp'?metroHTML():''}
    ${DIAGMAP[f.id]?diagHTML(DIAGMAP[f.id]):''}
    ${f.opciones?`<h3>Opciones que trae</h3><div class="chips" style="margin-top:8px">${f.opciones.map(o=>`<span class="chip opt">${o}</span>`).join('')}</div>`:''}
-   ${sec('Cómo practicarlo',li(f.pasos))}${sec('En el software del instructor',li(f.software))}${sec('Para la clínica',li(f.clinica))}${OFI[f.id]?sec('Según el sitio oficial de Gaumard',li(OFI[f.id].map(t=>[O,t]))):''}
-   ${f.tip?`<p class="analog"><b>Consejo:</b> ${f.tip}</p>`:''}
-   <p class="legend"><span class="src v">V</span>visto en los videos · <span class="src c">C</span>complemento clínico general · <span class="src o">O</span>sitio oficial de Gaumard (versión actual de Victoria S2200; puede diferir de los videos)</p>`;
+   ${fichaCuerpo(f)}`;
+
+
 }
 card.addEventListener('click',e=>{const b=e.target.closest('[data-clip]');if(!b)return;const id=b.dataset.clip,v=$('vid');
   v.poster=posterSrc(id);v.src=clipSrc(id);addSubs(v,id);$('clipnode').textContent=clipNode(id);
@@ -1739,27 +1752,29 @@ function diagHTML(k,head=true){const d=DIAG[k];if(!d)return '';
    <ol class="dleg">${d.pts.map((p,i)=>`<li><i style="background:${p[2]};color:${/f2f2f2|e7c21e/.test(p[2])?'#222':'#fff'}">${i+1}</i><span><b>${p[3]}</b>: ${p[4]}</span></li>`).join('')}</ol>
    <figcaption><span class="src c">C</span>${d.nota}${d.nolr?'':' D e I son la derecha y la izquierda de la madre.'}</figcaption></figure>`;}
 const DIAGMAP={leopold:'leopold',monitoreo:'ctg',ecg:'ecg',desfib:'desfib',rcp:'rcp',cesarea:'cesarea',parto:'estaciones'};
-const REFSEC={progreso:'Mi progreso',valores:'Valores y escalas',partograma:'Partograma',algoritmos:'Algoritmos obstétricos',trazados:'Trazados fetales',sonidos:'Sonidos para escuchar',diag:'Diagramas',cuidado:'Cuidado de Victoria',problemas:'Si algo falla',glosario:'Glosario'};
-const REFICO={progreso:'★',valores:'❤',partograma:'▦',algoritmos:'⇣',trazados:'〰',sonidos:'♪',diag:'✚',cuidado:'✦',problemas:'⚠',glosario:'Aa'},REFDESC={progreso:'Fichas, procesos y exámenes',valores:'Signos, Apgar y Bishop',partograma:'Llena la curva de dilatación',algoritmos:'HPP, distocia, paro y más',trazados:'Categorías del monitor fetal',sonidos:'Latido fetal, madre y bebé',diag:'Dónde va cada cosa',cuidado:'Preparar, limpiar y guardar',problemas:'Fallas comunes y qué hacer',glosario:'Términos y siglas'};
+const REFSEC={progreso:'Mi progreso',valores:'Valores y trazados',partograma:'Partograma',algoritmos:'Algoritmos obstétricos',trazados:'Trazados fetales',sonidos:'Sonidos para escuchar',diag:'Diagramas y sonidos',cuidado:'Cuidado y fallas',problemas:'Si algo falla',glosario:'Glosario'};
+const REFICO={progreso:'★',valores:'❤',partograma:'▦',algoritmos:'⇣',trazados:'〰',sonidos:'♪',diag:'✚',cuidado:'✦',problemas:'⚠',glosario:'Aa'},REFDESC={progreso:'Fichas, procesos y exámenes',valores:'Signos, Apgar, laboratorios y CTG',partograma:'Llena la curva de dilatación',algoritmos:'HPP, distocia, paro y más',trazados:'Categorías del monitor fetal',sonidos:'Latido fetal, madre y bebé',diag:'Dónde va cada cosa y sonidos',cuidado:'Limpiar, guardar y fallas',problemas:'Fallas comunes y qué hacer',glosario:'Términos y siglas'};
 function navGrid(attr,label,items){return `<nav class="refnav" aria-label="${label}">${items.map(o=>`<button class="refb" data-${attr}="${o.k}" aria-pressed="${!!o.on}"><span class="ri${o.cls?' '+o.cls:''}" aria-hidden="true">${o.ico}</span><span><b>${o.t}</b><small>${o.d}</small></span></button>`).join('')}</nav>`;}
-function refNav(){return navGrid('ref','Secciones de consulta',Object.entries(REFSEC).map(([k,t])=>({k,t,d:REFDESC[k],ico:REFICO[k],on:k===refSec})));}
-function casoNav(){return navGrid('caso','Casos de ejemplo',Object.entries(CASOS).map(([k,c])=>SIM[k]&&SIM[k].reloj?{k,t:c.t,d:'Con reloj: decide paso a paso',ico:'⏱',on:k===casoId}:({k,t:c.t,d:`FCF ${c.base} · ${c.cat}`,ico:c.base,cls:(c.base<110||c.base>160||c.dec==='late'||c.sin)?'alt':'',on:k===casoId})));}
+function refNav(){return navGrid('ref','Secciones de consulta',Object.entries(REFSEC).filter(([k])=>!['trazados','sonidos','problemas'].includes(k)).map(([k,t])=>({k,t,d:REFDESC[k],ico:REFICO[k],on:k===refSec})));}
+let casoGrp=null;
+function casoNav(){const rel=k=>!!(SIM[k]&&SIM[k].reloj),g=casoGrp||(casoId&&rel(casoId)?'reloj':'mon');casoGrp=g;
+  const cg=`<div class="cgrp" role="tablist"><button class="chip" data-cgrp="mon" aria-pressed="${g==='mon'}">Leer el monitor</button><button class="chip" data-cgrp="reloj" aria-pressed="${g==='reloj'}">Casos con reloj</button></div>`;return navGrid('caso','Casos de ejemplo',Object.entries(CASOS).filter(([k])=>rel(k)===(g==='reloj')).map(([k,c])=>SIM[k]&&SIM[k].reloj?{k,t:c.t,d:'Con reloj: decide paso a paso',ico:'⏱',on:k===casoId}:({k,t:c.t,d:`FCF ${c.base} · ${c.cat}`,ico:c.base,cls:(c.base<110||c.base>160||c.dec==='late'||c.sin)?'alt':'',on:k===casoId})))+cg;}
 function procNav(){return navGrid('proc','Procedimientos',PROC.map((p,i)=>{const n=(procDone[p.id]||[]).filter(Boolean).length;return {k:p.id,t:p.t,d:n?`${n} de ${p.p.length} pasos hechos`:`${p.p.length} pasos`,ico:n===p.p.length?'✓':i+1,on:p.id===procId};}));}
 function pickProc(id){procId=procId===id?null:id;procFoco=null;if(window.onSelect3D)onSelect3D(null);renderProc();renderList();tag.textContent=procId?PROC.find(p=>p.id===procId).t:'Procesos';}
 const tbl=(head,rows,num)=>`<table class="vt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${num&&i?' class="num"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-function refCard(){let h=`${refNav()}<div class="eyebrow">Consulta rápida</div><h1>${REFSEC[refSec]}</h1>`;
+function refCard(){refSec=({trazados:'valores',sonidos:'diag',problemas:'cuidado'})[refSec]||refSec;let h=`${refNav()}<div class="eyebrow">Consulta rápida</div><h1>${REFSEC[refSec]}</h1>`;
   if(refSec==='valores')h+=`<p class="node">Embarazada en trabajo de parto y posparto</p>${tbl(['Signo','Normal','Cuándo preocuparse'],VALORES)}
    <h3>Apgar del recién nacido</h3><p class="node">Al minuto y a los 5 minutos. 7 a 10: normal; 4 a 6: moderadamente deprimido; 0 a 3: grave.</p>${tbl(['Signo','0','1','2'],APGAR)}
    <h3>Laboratorios en el embarazo</h3><p class="node">Valores aproximados de tercer trimestre; cada laboratorio tiene sus rangos.</p>${tbl(['Estudio','Normal','Cuándo preocuparse'],LABS)}
    <h3>Puntaje de Bishop</h3><p class="node">8 o más: cuello favorable para la inducción.</p>${tbl(['Parámetro','0','1','2','3'],BISHOP)}
    <p class="legend"><span class="src c">C</span>Valores de referencia generales; pueden variar según la guía o el laboratorio.</p>`;
-  if(refSec==='trazados')h+=`<p>Así se clasifica el trazado del monitor fetal (NICHD/ACOG). Toca <b>Ver en el monitor</b> para verlo en movimiento.</p>${tbl(['Categoría','Qué es','Cómo se ve','Qué se hace'],CATS)}
+  if(refSec==='valores')h+=`<h3>Trazados del monitor fetal</h3>`+`<p>Así se clasifica el trazado del monitor fetal (NICHD/ACOG). Toca <b>Ver en el monitor</b> para verlo en movimiento.</p>${tbl(['Categoría','Qué es','Cómo se ve','Qué se hace'],CATS)}
    ${Object.entries(CASOS).filter(([k,c])=>c.patron).map(([k,c])=>`<div class="rit"><div class="rith"><b>${c.t}</b><button class="chip sm" data-ctg="${k}">Ver en el monitor</button></div><canvas class="strip" data-strip="${k}" height="92"></canvas><p>${c.ves}</p><p class="node">${c.cat} · ${c.man}</p></div>`).join('')}
    <p class="legend"><span class="src c">C</span>Trazados dibujados para estudiar (10 minutos), no son registros reales.</p>`;
   if(refSec==='cuidado')h+=`<p>Para que Victoria y el bebé duren y funcionen bien en cada práctica.</p>${CUIDADO.map(([t,a])=>sec(t,li(a))).join('')}
    <h3>Capacidades</h3>${tbl(['Qué','Cuánto'],CAPAC)}
    <p class="legend"><span class="src v">V</span>visto en los videos · <span class="src m">M</span>manuales de Gaumard, explicados con otras palabras · <span class="src c">C</span>cuidado general de simuladores de vinilo y silicona.</p>`;
-  if(refSec==='problemas')h+=`<p>Lo que más suele fallar con Victoria y el bebé, y cómo resolverlo antes de llamar al soporte.</p>${tbl(['Qué pasa','Por qué','Qué hacer'],PROBLEMAS)}
+  if(refSec==='cuidado')h+=`<h3>Si algo falla</h3>`+`<p>Lo que más suele fallar con Victoria y el bebé, y cómo resolverlo antes de llamar al soporte.</p>${tbl(['Qué pasa','Por qué','Qué hacer'],PROBLEMAS)}
    <p class="node">Si nada funciona: cierra UNI, desconecta el módulo de radio unos 5 segundos, vuelve a conectarlo y abre UNI otra vez. Para llamar al soporte ten a la mano el número de serie y el simulador cerca.</p>
    <p class="legend"><span class="src m">M</span>Basado en el capítulo de solución de problemas del manual de usuario, explicado con otras palabras.</p>`;
   if(refSec==='diag')h+=`<p>Dónde va cada cosa sobre el cuerpo. Los números del dibujo corresponden a la lista.</p>${Object.keys(DIAG).map(k=>diagHTML(k)).join('')}`;
@@ -1768,7 +1783,7 @@ function refCard(){let h=`${refNav()}<div class="eyebrow">Consulta rápida</div>
   if(refSec==='progreso')h+=progresoHTML();
   if(refSec==='partograma')h+=partogramaHTML();
   if(refSec==='algoritmos')h+=aclsHTML();
-  if(refSec==='sonidos')h+=`<p>Toca un sonido para oírlo en ciclo; tócalo otra vez para detenerlo. Son sonidos sintetizados para estudiar, parecidos a los que se oyen con Victoria y el monitor fetal.</p>${sndHTML(['fcf_normal','fcf_bradi','fcf_taqui'],'Latido fetal')}${sndHTML(['cor_materno','pul_materno','korotkoff'],'Madre')}${sndHTML(['llanto','cor_rn'],'Recién nacido')}`;
+  if(refSec==='diag')h+=`<h3>Sonidos para escuchar</h3>`+`<p>Toca un sonido para oírlo en ciclo; tócalo otra vez para detenerlo. Son sonidos sintetizados para estudiar, parecidos a los que se oyen con Victoria y el monitor fetal.</p>${sndHTML(['fcf_normal','fcf_bradi','fcf_taqui'],'Latido fetal')}${sndHTML(['cor_materno','pul_materno','korotkoff'],'Madre')}${sndHTML(['llanto','cor_rn'],'Recién nacido')}`;
   return h;}
 function glosList(q){const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();q=n(q||'');
   $('g-list').innerHTML=Object.keys(GLOS).sort((a,b)=>a.localeCompare(b,'es')).filter(k=>!q||n(k).includes(q)||n(GLOS[k]).includes(q)).map(k=>`<dt>${k}</dt><dd>${GLOS[k]}</dd>`).join('')||'<p class="node">Sin resultados.</p>';}
@@ -1779,13 +1794,15 @@ function drawStrip(cv,k){const s=CASOS[k],w=cv.clientWidth||300,hh=92,d=Math.min
   x.strokeStyle=css('--ctg-fhr');x.lineWidth=1.4;x.beginPath();for(let i=0;i<=w;i++){const t=i/w*WIN+3,y=yb(fhr(t,s));i?x.lineTo(i,y):x.moveTo(i,y);}x.stroke();
   x.strokeStyle=css('--ctg-toco');x.beginPath();for(let i=0;i<=w;i++){const t=i/w*WIN+3,y=y2+h2-toco(t,s)/100*h2;i?x.lineTo(i,y):x.moveTo(i,y);}x.stroke();}
 function renderRef(){audioStop();card.classList.add('navmin');card.innerHTML=refCard();card.scrollTop=0;tag.textContent='Consulta · '+REFSEC[refSec];
-  if(refSec==='trazados')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,cv.dataset.strip));
+  if(refSec==='valores')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,cv.dataset.strip));
   if(refSec==='glosario'){glosList('');$('g-q').oninput=e=>glosList(e.target.value);}
   if(refSec==='progreso')$('pg-reset').onclick=()=>{vistos=new Set();procDone={};try{['vic-vistos','vic-record',PKEY,...Object.keys(MODES).map(m=>'vic-rec-'+m)].forEach(k=>localStorage.removeItem(k));}catch(e){}quiz.record=0;renderRef();};}
 card.addEventListener('click',e=>{const r=e.target.closest('.refb');if(!r)return;if(r.dataset.ref){refSec=r.dataset.ref;renderRef();}else if(r.dataset.caso){setCaso(r.dataset.caso);card.scrollTop=0;}else if(r.dataset.proc)pickProc(r.dataset.proc);});
 card.addEventListener('click',e=>{const b=e.target.closest('[data-ctg]');if(!b)return;const c=CASOS[b.dataset.ctg];mstate={...c};setView('mon');clearMon();tag.textContent='Monitor fetal · '+c.t;});
-addEventListener('resize',()=>{if(mode==='consulta'&&refSec==='trazados')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,cv.dataset.strip));});
+addEventListener('resize',()=>{if(mode==='consulta'&&refSec==='valores')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,cv.dataset.strip));});
 
+
+card.addEventListener('click',e=>{const b=e.target.closest('[data-cgrp]');if(!b)return;casoGrp=b.dataset.cgrp;const k=Object.keys(CASOS).find(k=>!!(SIM[k]&&SIM[k].reloj)===(casoGrp==='reloj'));if(k)setCaso(k);});
 
 // glosario dentro de las fichas: subraya la primera aparición de cada término y muestra su significado al tocarlo
 const GKEYS=Object.keys(GLOS).sort((a,b)=>b.length-a.length);
