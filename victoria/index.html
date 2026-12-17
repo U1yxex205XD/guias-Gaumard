@@ -222,6 +222,32 @@ ul.plano{padding-left:18px;margin:8px 0 0;display:grid;gap:6px;line-height:1.5}
 details.mas{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}details.mas summary{cursor:pointer;font-weight:600;color:var(--accent);list-style:none}details.mas summary::before{content:'＋ '}details.mas[open] summary::before{content:'－ '}
 .cgrp{display:flex;gap:8px;margin:0 0 12px}.cgrp .chip[aria-pressed=true]{background:var(--accent)!important;color:#fff}
 .fuente{margin-top:16px;font-size:12px;color:var(--muted)}
+
+#afab{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:center;gap:8px;padding:11px 16px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:600 14px/1 var(--f-body,system-ui);box-shadow:0 2px 6px rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.14);cursor:pointer}
+#afab:hover{filter:brightness(1.08)}
+#abox{position:fixed;right:18px;bottom:72px;z-index:61;width:min(390px,calc(100vw - 24px));height:min(560px,calc(100vh - 150px));display:none;flex-direction:column;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.22);overflow:hidden}
+#abox.on{display:flex}
+#abox header{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#abox header div{flex:1}#abox header b{display:block;font:600 15px/1.2 var(--f-body,system-ui)}#abox header small{color:var(--muted);font-size:12px}
+#abox .ax{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+#abox .alog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.amsg{max-width:92%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45}
+.amsg p{margin:6px 0}.amsg ol.pasos3{margin:6px 0}
+.amsg.yo{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.amsg.bot{align-self:flex-start;background:var(--accent-soft);border-bottom-left-radius:4px}
+.amsg .akind{display:inline-block;font:600 10px/1 var(--f-mono,monospace);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:4px}
+.amsg .akind+b{display:block}
+.amsg .muted{color:var(--muted);font-size:13px}
+.abtn{display:inline-block;margin:6px 6px 0 0;padding:8px 12px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:600 13px/1 var(--f-body,system-ui);cursor:pointer}
+.achips,.amore{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.amore{font-size:12px;color:var(--muted);align-items:center}
+.achip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 10px;font:500 12.5px/1.2 var(--f-body,system-ui);cursor:pointer;text-align:left}
+.achip:hover{border-color:var(--accent);color:var(--accent)}
+.aform{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.aform input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:400 14px var(--f-body,system-ui)}
+.aform button{border:0;border-radius:10px;background:var(--accent);color:#fff;padding:0 14px;font-size:16px;cursor:pointer}
+@media (max-width:900px){#afab{bottom:calc(76px + env(safe-area-inset-bottom,0px));right:12px;padding:11px}#afab span{display:none}
+ #abox{right:8px;left:8px;width:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));height:min(70vh,560px)}}
+@media print{#afab,#abox{display:none!important}}
 /* modo instructor y partograma */
 .isl{display:grid;gap:8px;margin-top:8px}.isl label{display:grid;grid-template-columns:120px 1fr 74px;align-items:center;gap:8px;font-size:13px}
 .isl label span{color:var(--muted)}.isl b{font:500 12px var(--f-mono);text-align:right}.isl select.gq{margin:0;grid-column:2/4}
@@ -2046,6 +2072,74 @@ SIM.nalgas={reloj:1,rl:'Tiempo desde que ves las nalgas',hito:'Nacimiento',lim:3
  fb:{v:{base:0,cp:0},a3d:'parto',fin:'bien',cierre:'El bebé nació a los 4 minutos con Apgar de 7 y 9. Lo que funcionó fue no jalar, sacar los brazos con calma y la cabeza flexionada.'},
  fm:{v:{base:0,cp:0},a3d:'parto',fin:'medio',cierre:'El bebé nació con Apgar de 4 y 7 y necesitó ventilación breve. Las manos fuera al inicio evitan que los brazos se levanten.'},
  fmal:{v:{base:0,cp:0},a3d:'parto',fin:'mal',cierre:'La cabeza quedó atrapada varios minutos y el bebé nació muy deprimido. En el parto en nalgas: sin tracción, brazos uno por uno y cabeza flexionada.'}}};
+
+// ---------- asistente "Pregúntale a Victoria": entiende la pregunta por palabras clave y sinónimos y responde solo con lo que ya está en la guía
+const ASIS=(()=>{
+ const STOP=new Set('a al algo ante como con cual cuando de del donde el ella en era es esta este esto hace hay la las le lo los me mi mas mas para pero por que se si sin su sus te tengo un una unos y o ya yo hago hacer puedo debo pasa porque victoria simulador maniqui quiero ver mostrar muestra muestrame explica explicame dime necesito ayuda favor'.split(' '));
+ const stem=w=>{w=w.replace(/(aciones|acion|amiento|mente|ando|iendo|ados|idas|idos|adas|ado|ida|ido|ada|ar|er|ir|es|s)$/,'');if(w.length>4)w=w.replace(/[aeo]$/,'');return w.length>5?w.slice(0,5):w;};
+ const tok=s=>norm(strip(s)).replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w)).map(stem).filter(w=>w.length>2);
+ // grupos de sinónimos: cualquier palabra del grupo cuenta como las demás
+ const SIN=['conect vincul enlaz empar link sincr connec senal','tablet uni compu softw program pantal','error falla probl funci sirve trab atora atasc mal','sangr hemor sangra',
+  'bebe neona feto nino recie','mont armar coloc poner insta engan ajust','quita saca sal desmo retir solt suelt liber relea','varil tubo barra vasta','carg bater pila energ cargad',
+  'lubri aceit','canal vagin vulva perin intro','hombr disto','nalga pelvi podal','rcp reani paro','presi tensi','monit ctg cardi fetal fcf latid','placen alumb','cervi cuell dilat',
+  'contr pujo','manga mangu','orina vejig sonda','escen caso','cesar','episi corte','pospa despu tras','llor llant grit'].map(g=>g.split(' '));
+ const SYN={};SIN.forEach(g=>g.forEach(w=>SYN[w]=g));
+ const exp=t=>[...new Set(t.flatMap(w=>{const g=Object.keys(SYN).find(k=>w.startsWith(k)||k.startsWith(w)&&w.length>=4);return g?[w,...SYN[g]]:[w];}))];
+ // fallas que se preguntan seguido y que no están como tales en la lista de Consulta (redactadas con lo que ya dice la guía)
+ const AFAQ=[
+  ['El bebé no se enlaza con la tableta','Casi siempre es la batería del bebé, o falta pedir el enlace desde UNI.','Carga al bebé por el pie izquierdo hasta que la luz azul quede fija. Luego, en la pestaña Labor de UNI, pulsa Connect Baby. Si aparece Baby Disconnected, la batería se volvió a agotar.'],
+  ['La varilla no sale del bebé','El bebé tiene un seguro interno que solo suelta el software. No se saca a mano.','Pulsa Release Baby en UNI o deja que la curva de parto llegue al final. No la fuerces; si el seguro no abre, llama al soporte de Gaumard.']];
+ let KB=null;
+ const build=()=>{KB=[];const add=(kind,title,body,data)=>KB.push({kind,title,data,tt:new Set(tok(title)),tb:new Set(tok(title+' '+body))});
+  [...PROBLEMAS,...AFAQ].forEach(p=>add('falla',p[0],p[1]+' '+p[2],p));
+  PROC.forEach(p=>add('proceso',p.t,p.d+' '+p.p.map(x=>x[0]).join(' '),p));
+  FEAT.forEach(f=>add('ficha',f.nombre,[f.resumen,...[f.pasos,f.software,f.clinica].flatMap(a=>(a||[]).map(x=>x[1]))].join(' '),f));
+  Object.keys(CASOS).forEach(k=>add('caso',CASOS[k].t,(CASOS[k].ves||'')+' '+(CASOS[k].man||''),k));
+  CUIDADO.forEach(([sec,its])=>its.forEach(([s,t])=>{const tt=strip(t).split(/[:.]/)[0].slice(0,70);add('cuidado',tt,sec+' '+t,[sec,t]);}));
+  Object.keys(GLOS).forEach(k=>add('glos',k,GLOS[k],k));
+  DF={};KB.forEach(e=>e.tb.forEach(x=>DF[x]=(DF[x]||0)+1));};
+ let DF={};const idf=x=>Math.log(1+KB.length/(1+(DF[x]||0)))/2;
+ const W={falla:1.15,proceso:1.1,ficha:1,caso:.8,cuidado:.85,glos:.7};
+ function ask(q){if(!KB)build();const n=norm(q),qt=tok(q);if(!qt.length)return [];
+  const neg=/\b(no|nunca|error|falla|problema|trab|atora|atasc|ya no)\b/.test(n),how=/\b(como|pasos|proceso|montar|colocar|armar)\b/.test(n),what=/\b(que es|que significa|significa|definicion)\b/.test(n);
+  const eq=qt.map(w=>exp([w]));
+  return KB.map(e=>{let s=0;eq.forEach(g=>{let b=0;g.forEach(w=>{for(const x of e.tt)if(x.startsWith(w)||w.startsWith(x)&&x.length>=4){b=Math.max(b,(g[0]===w?3:2)*idf(x));}
+     if(!b)for(const x of e.tb)if(x.startsWith(w)||w.startsWith(x)&&x.length>=4){b=Math.max(b,(g[0]===w?1:.7)*idf(x));}});s+=b;});
+    s=s/Math.sqrt(qt.length)*W[e.kind]*(neg&&(e.kind==='falla'||e.kind==='cuidado')?1.6:1)*(how&&(e.kind==='proceso'||e.kind==='ficha')?1.3:1)*(what&&e.kind==='glos'?2:1);
+    return {e,s};}).filter(r=>r.s>=1.2).sort((a,b)=>b.s-a.s);}
+ const ol=a=>`<ol class="pasos3">${a.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+ function answer(e){const d=e.data,b=(go,t)=>`<button class="abtn" data-ago="${go}">${t}</button>`;
+  if(e.kind==='falla')return `<b>${d[0]}</b><p><i>Por qué pasa:</i> ${d[1]}</p><p><i>Qué hacer:</i> ${d[2]}</p>${b('r:cuidado','Ver todas las fallas comunes')}`;
+  if(e.kind==='proceso')return `<b>${d.t}</b><p>${d.d}</p>${ol(d.p.slice(0,3).map(x=>x[0]))}${d.p.length>3?`<p class="muted">…y ${d.p.length-3} pasos más.</p>`:''}${b('p:'+d.id,'Abrir el proceso completo')}${d.f&&byId(d.f)?b('f:'+d.f,'Mostrar en Victoria'):''}`;
+  if(e.kind==='ficha')return `<b>${d.nombre}</b><p>${d.resumen}</p>${d.pasos&&d.pasos.length?ol(d.pasos.slice(0,3).map(x=>x[1])):''}${b('f:'+d.id,'Mostrar en Victoria')}`;
+  if(e.kind==='caso')return `<b>Caso: ${CASOS[d].t}</b><p>${CASOS[d].ves||''}</p>${b('c:'+d,'Abrir el caso')}`;
+  if(e.kind==='cuidado')return `<b>${d[0]}</b><p>${d[1]}</p>${b('r:cuidado','Ver cuidado del simulador')}`;
+  return `<b>${d}</b><p>${GLOS[d]}</p>`;}
+ const KN={falla:'Falla',proceso:'Proceso',ficha:'Ficha',caso:'Caso',cuidado:'Cuidado',glos:'Término'};
+ const START=['¿Cómo monto el canal de parto?','El bebé no se conecta a la tableta','¿Cómo coloco al bebé en el motor?','El bebé no se suelta al final','Distocia de hombros','¿Cómo cargo a Victoria?'];
+ let box,log,inp,last=[];
+ const chips=a=>`<div class="achips">${a.map(t=>`<button class="achip" data-aq="${t.replace(/"/g,'&quot;')}">${t}</button>`).join('')}</div>`;
+ function say(html,who){const m=document.createElement('div');m.className='amsg '+who;m.innerHTML=html;log.appendChild(m);log.scrollTop=log.scrollHeight;}
+ function send(q){q=q.trim();if(!q)return;say(q.replace(/</g,'&lt;'),'yo');const r=ask(q);last=r;
+  if(!r.length){say(`No encontré eso en la guía. Prueba con otras palabras, por ejemplo:${chips(START.slice(0,4))}`,'bot');return;}
+  const top=r[0].e,more=r.slice(1).filter(x=>x.e.title!==top.title&&x.s>=r[0].s*.45).slice(0,3);
+  say(`<span class="akind">${KN[top.kind]}</span>${answer(top)}${more.length?`<div class="amore">También puede servirte:${more.map((x,i)=>`<button class="achip" data-ai="${r.indexOf(x)}">${KN[x.e.kind]}: ${x.e.title}</button>`).join('')}</div>`:''}`,'bot');}
+ function go(g){const [t,v]=g.split(':');if(t==='r'){setMode('consulta');refSec=v;renderRef();}else searchGo(g);
+  if(matchMedia('(max-width:900px)').matches)toggle(false);}
+ function toggle(on){box.classList.toggle('on',on);if(on)setTimeout(()=>inp.focus(),50);}
+ function init(){const fab=document.createElement('button');fab.id='afab';fab.setAttribute('aria-label','Pregúntale a la guía');
+  fab.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Pregúntale</span>';
+  box=document.createElement('section');box.id='abox';box.setAttribute('aria-label','Asistente de la guía');
+  box.innerHTML=`<header><div><b>Pregúntale a la guía</b><small>Responde con lo que está en la guía de Victoria</small></div><button class="ax" aria-label="Cerrar">×</button></header>
+   <div class="alog"></div><form class="aform"><input type="text" placeholder="Escribe una pregunta o un problema…" aria-label="Pregunta" autocomplete="off"><button type="submit" aria-label="Enviar">➤</button></form>`;
+  document.body.append(fab,box);log=box.querySelector('.alog');inp=box.querySelector('input');
+  say(`Pregúntame cómo se hace algo con Victoria o qué hacer si algo falla. Te muestro la respuesta y te llevo al lugar de la guía.${chips(START)}`,'bot');
+  fab.onclick=()=>toggle(!box.classList.contains('on'));box.querySelector('.ax').onclick=()=>toggle(false);
+  box.querySelector('form').onsubmit=e=>{e.preventDefault();send(inp.value);inp.value='';};
+  log.addEventListener('click',e=>{const a=e.target.closest('[data-aq]'),i=e.target.closest('[data-ai]'),g=e.target.closest('[data-ago]');
+   if(a)send(a.dataset.aq);else if(i){const x=last[+i.dataset.ai];if(x)say(`<span class="akind">${KN[x.e.kind]}</span>${answer(x.e)}`,'bot');}else if(g)go(g.dataset.ago);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))toggle(false);});}
+ init();return {ask,send,toggle};})();
 
 
 drawBody();card.innerHTML=featCard(null);renderList();renderLegend();applyLink();
